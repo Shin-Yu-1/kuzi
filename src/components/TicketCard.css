@@ -1,0 +1,15 @@
+button {
+  --w: 100%;
+  --h: 128px;
+  --tearW: 44%;
+  --radius: 12px;
+
+  position: relative;
+  height: var(--h);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #12b7ff;
+  box-shadow: 0 10px 20px rgba(0,0,0,.12);
+  transform: translateY(0) scale(1);
+  transition: transform 220ms ease, box-shadow 220ms ease, filter 220ms ease;
+}

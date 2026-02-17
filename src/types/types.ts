@@ -24,13 +24,27 @@ export type Prize = {
   name: string;
 };
 
-export type Ticket = {
-  id: number;
-  opened: boolean;
-};
-
 export type LastOne = {
   grade: 'LAST';
   name: string;
   isLastOne: true;
+};
+
+export type ClosedTicket = {
+  id: number;
+  opened: false;
+};
+
+export type OpenedTicket = {
+  id: number;
+  opened: true;
+  prize: Prize;
+};
+
+export type Ticket = ClosedTicket | OpenedTicket;
+
+export type ApiResponse<T> = {
+  status: number;
+  message: string;
+  data: T | null;
 };
