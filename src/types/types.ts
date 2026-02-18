@@ -43,6 +43,11 @@ export type OpenedTicket = {
 
 export type Ticket = ClosedTicket | OpenedTicket;
 
+export type LotteryResponse = {
+  tickets: Ticket[];
+  lastOne: LastOne;
+};
+
 export type ApiResponse<T> = {
   status: number;
   message: string;

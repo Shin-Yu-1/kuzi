@@ -3,7 +3,13 @@ import './styles/App.css';
 import { useEffect, useMemo, useState } from 'react';
 
 import TicketCard from './components/TicketCard';
-import type { ApiResponse, LastOne, OpenedTicket, Prize, Ticket } from './types/types';
+import type {
+  ApiResponse,
+  LotteryResponse,
+  OpenedTicket,
+  Prize,
+  Ticket,
+} from './types/types';
 
 const OPEN_ANIMATION_MS = 900;
 
@@ -28,11 +34,12 @@ export default function App() {
           throw new Error('복권 목록을 불러오지 못했습니다.');
         }
 
-        const data = (await response.json()) as {
-          tickets: Ticket[];
-          lastOne: LastOne;
-        };
-        setTickets(data.tickets);
+        const payload = (await response.json()) as ApiResponse<LotteryResponse | null>;
+        if (payload.status !== 200 || !payload.data) {
+          throw new Error(payload.message || '복권 목록을 불러오지 못했습니다.');
+        }
+
+        setTickets(payload.data.tickets);
       } catch (error) {
         if (error instanceof Error) {
           setErrorMessage(error.message);
@@ -60,26 +67,24 @@ export default function App() {
       });
       const payload = (await response.json()) as ApiResponse<OpenedTicket | null>;
 
-      if (payload.status !== 200) {
-        throw new Error(payload.message ?? '복권 개봉에 실패했습니다.');
+      if (payload.status !== 200 || !payload.data) {
+        throw new Error(payload.message);
       }
 
-      if (!payload.data) {
-        throw new Error('응답 데이터가 없습니다.');
-      }
+      const openedTicket = payload.data;
 
       setTimeout(() => {
         setTickets((previous) => {
           return previous.map((item) => {
             if (item.id === ticket.id) {
-              return payload.data;
+              return openedTicket;
             }
 
             return item;
           });
         });
 
-        setResultPrize(payload?.data.prize);
+        setResultPrize(openedTicket.prize);
         setOpeningTicketId(null);
       }, OPEN_ANIMATION_MS);
     } catch (error) {

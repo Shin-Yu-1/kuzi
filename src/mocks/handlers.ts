@@ -1,13 +1,16 @@
 import { http, HttpResponse } from 'msw';
 
-import type { ApiResponse, OpenedTicket } from '../types/types';
+import type { ApiResponse, LotteryResponse, OpenedTicket } from '../types/types';
 import { createMock } from './data';
 
 const { tickets, lastOne, prizeByTicket } = createMock();
 
 export const handlers = [
   http.get('/api/lotteries', async () => {
-    return HttpResponse.json({ tickets, lastOne }, { status: 200 });
+    return HttpResponse.json<ApiResponse<LotteryResponse | null>>(
+      { status: 200, message: '응답 성공', data: { tickets, lastOne } },
+      { status: 200 },
+    );
   }),
 
   http.post('/api/lotteries/:ticketId/open', async ({ params }) => {
