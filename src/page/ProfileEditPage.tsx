@@ -8,7 +8,11 @@ import Container from '../components/layout/Container';
 import Section from '../components/layout/Section';
 import Modal from '../components/Modal';
 
-const ProfileEditPage = () => {
+type ProfileEditPageProps = {
+  onLogout?: () => void;
+};
+
+const ProfileEditPage = ({ onLogout }: ProfileEditPageProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
@@ -18,6 +22,13 @@ const ProfileEditPage = () => {
           <header className="page-head">
             <h1 className="page__title">회원정보 수정</h1>
             <p className="page__description">프로필 정보를 수정하고 저장할 수 있습니다.</p>
+            {onLogout ? (
+              <div>
+                <Button type="button" variant="secondary" onClick={onLogout}>
+                  로그아웃
+                </Button>
+              </div>
+            ) : null}
           </header>
 
           <form className="panel form-grid" onSubmit={(event) => event.preventDefault()}>

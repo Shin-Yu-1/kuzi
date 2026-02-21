@@ -1,14 +1,63 @@
+import { useEffect, useState } from 'react';
+
 import MainLayout from './layout/MainLayout';
-import { NAV_ITEMS, ROUTE_COMPONENTS } from './router/routes';
+import ProfileEditPage from './page/ProfileEditPage';
+import SignUpPage from './page/SignUpPage';
+import { getNavItems, ROUTE_COMPONENTS } from './router/routes';
 import { useRouteState } from './router/useRouteState';
 
 export default function App() {
   const { currentPath, navigate } = useRouteState();
-  const CurrentPage = ROUTE_COMPONENTS[currentPath];
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => {
+    return localStorage.getItem('kuzi:isLoggedIn') === 'true';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('kuzi:isLoggedIn', isLoggedIn ? 'true' : 'false');
+  }, [isLoggedIn]);
+
+  useEffect(() => {
+    if (!isLoggedIn && currentPath === '/profile/edit') {
+      navigate('/signup');
+    }
+
+    if (isLoggedIn && currentPath === '/signup') {
+      navigate('/profile/edit');
+    }
+  }, [currentPath, isLoggedIn, navigate]);
+
+  const navItems = getNavItems(isLoggedIn);
+
+  const CurrentPage = (() => {
+    if (currentPath === '/signup') {
+      return (
+        <SignUpPage
+          onSignUpSuccess={() => {
+            setIsLoggedIn(true);
+            navigate('/profile/edit');
+          }}
+        />
+      );
+    }
+
+    if (currentPath === '/profile/edit') {
+      return (
+        <ProfileEditPage
+          onLogout={() => {
+            setIsLoggedIn(false);
+            navigate('/signup');
+          }}
+        />
+      );
+    }
+
+    const Component = ROUTE_COMPONENTS[currentPath];
+    return <Component />;
+  })();
 
   return (
-    <MainLayout currentPath={currentPath} navItems={NAV_ITEMS} onNavigate={navigate}>
-      <CurrentPage />
+    <MainLayout currentPath={currentPath} navItems={navItems} onNavigate={navigate}>
+      {CurrentPage}
     </MainLayout>
   );
 }
