@@ -22,6 +22,7 @@ MSW(mock service worker)로 API를 모킹하며, 로그인 상태에 따라 네�
 - MSW
 - lucide-react
 - ESLint + Prettier
+- OpenAI Codex (개발 보조)
 
 ## 실행 방법
 ```bash
@@ -87,3 +88,8 @@ src/
 - 토큰 우선(`src/styles/tokens.css`)
 - 컴포넌트/레이아웃 프리미티브 우선 재사용
 - 변경 후 `lint`, `build` 검증
+
+## Codex 사용 안내
+- 이 프로젝트는 OpenAI Codex를 활용해 리스킨/컴포넌트 리팩터링/문서화 작업을 진행했습니다.
+- 반복 작업(스타일 토큰 정리, 구조화, 문서 업데이트)은 Codex를 통해 빠르게 수행하고,
+  최종 동작 검증은 `pnpm run lint`, `pnpm run build`로 확인합니다.
