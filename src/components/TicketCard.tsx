@@ -34,11 +34,15 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
     if (isOpened) {
       return;
     }
+
     const canvas = canvasRef.current;
+
     if (!canvas) {
       return;
     }
+
     const ctx = canvas.getContext('2d');
+
     if (!ctx) {
       return;
     }
@@ -66,12 +70,14 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
+
     if ('touches' in e) {
       return {
         x: (e.touches[0].clientX - rect.left) * scaleX,
         y: (e.touches[0].clientY - rect.top) * scaleY,
       };
     }
+
     return {
       x: (e.clientX - rect.left) * scaleX,
       y: (e.clientY - rect.top) * scaleY,
@@ -80,13 +86,17 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
 
   const scratchAt = (x: number, y: number) => {
     const canvas = canvasRef.current;
+
     if (!canvas) {
       return;
     }
+
     const ctx = canvas.getContext('2d');
+
     if (!ctx) {
       return;
     }
+
     ctx.globalCompositeOperation = 'destination-out';
     ctx.beginPath();
     ctx.arc(x, y, SCRATCH_RADIUS, 0, Math.PI * 2);
@@ -97,23 +107,30 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
     if (hasTriggered.current) {
       return;
     }
+
     const canvas = canvasRef.current;
+
     if (!canvas) {
       return;
     }
+
     const ctx = canvas.getContext('2d');
+
     if (!ctx) {
       return;
     }
 
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     let cleared = 0;
+
     for (let i = 3; i < pixels.length; i += 4) {
       if (pixels[i] === 0) {
         cleared++;
       }
     }
+
     const ratio = cleared / (pixels.length / 4);
+
     if (ratio >= REVEAL_THRESHOLD) {
       hasTriggered.current = true;
       // canvas 페이드아웃 후 제거
@@ -132,6 +149,7 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
     if (isOpened) {
       return;
     }
+
     const canvas = canvasRef.current;
     if (!canvas) {
       return;
@@ -151,17 +169,21 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
       scratchAt(pos.x, pos.y);
       checkReveal();
     };
+
     const onMouseMove = (e: MouseEvent) => {
       if (!isScratching.current) {
         return;
       }
+
       const pos = getPos(e, canvas);
       scratchAt(pos.x, pos.y);
       checkReveal();
     };
+
     const onMouseUp = () => {
       isScratching.current = false;
     };
+
     const onTouchStart = (e: TouchEvent) => {
       e.preventDefault();
       isScratching.current = true;
@@ -170,15 +192,18 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
       scratchAt(pos.x, pos.y);
       checkReveal();
     };
+
     const onTouchMove = (e: TouchEvent) => {
       e.preventDefault();
       if (!isScratching.current) {
         return;
       }
+
       const pos = getPos(e, canvas);
       scratchAt(pos.x, pos.y);
       checkReveal();
     };
+
     const onTouchEnd = () => {
       isScratching.current = false;
     };

@@ -78,8 +78,6 @@ export default function App() {
           });
         });
 
-        console.warn(ticket, openingTicketId === ticket.id, openedTicket?.prize);
-
         setResultPrize(openedTicket?.prize ?? null);
         setOpeningTicketId(null);
       }, OPEN_ANIMATION_MS);
