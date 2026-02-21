@@ -7,9 +7,9 @@
   --text: #111111;
   --muted: #545454;
   --border: #d2d2d7;
-  --accent: #0071e3;
+  --accent: #e30000;
   --accent-contrast: #ffffff;
-  --focus: #0a84ff;
+  --focus: #ff0a0a;
 
   --space-4: 4px;
   --space-8: 8px;
@@ -65,9 +65,9 @@
   --text: #f5f5f7;
   --muted: #c0c0c5;
   --border: #323238;
-  --accent: #2997ff;
+  --accent: #ff2929;
   --accent-contrast: #08101a;
-  --focus: #64a8ff;
+  --focus: #ff6464;
   --shadow-1: 0 8px 22px rgba(0, 0, 0, 0.34);
   --shadow-2: 0 18px 50px rgba(0, 0, 0, 0.48);
 }

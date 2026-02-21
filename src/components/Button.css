@@ -8,7 +8,6 @@
   font-size: 0.98rem;
   font-weight: 650;
   letter-spacing: -0.01em;
-  border: 1px solid transparent;
   transition:
     transform var(--duration-fast) var(--ease-standard),
     background-color var(--duration-fast) var(--ease-standard),

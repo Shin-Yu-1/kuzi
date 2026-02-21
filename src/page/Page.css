@@ -22,7 +22,6 @@
 
 .panel {
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: var(--radius-20);
   padding: var(--space-24);
   box-shadow: var(--shadow-1);
@@ -43,7 +42,6 @@
 .product-card {
   display: grid;
   gap: var(--space-8);
-  border: 1px solid var(--border);
   border-radius: var(--radius-16);
   padding: var(--space-16);
   background: var(--surface);
@@ -71,7 +69,6 @@
   grid-template-columns: 80px 1fr auto;
   align-items: center;
   gap: var(--space-16);
-  border: 1px solid var(--border);
   border-radius: var(--radius-16);
   background: var(--surface);
   padding: var(--space-16);
@@ -153,7 +150,6 @@
 
 .action--secondary {
   background: var(--surface);
-  border: 1px solid var(--border);
   color: var(--text);
 }
 
@@ -161,7 +157,6 @@
   position: relative;
   min-height: 360px;
   border-radius: var(--radius-24);
-  border: 1px solid var(--border);
   background:
     radial-gradient(circle at 18% 20%, rgba(0, 113, 227, 0.2), transparent 44%),
     linear-gradient(145deg, #0f1115 0%, #151a22 42%, #1b2432 100%);
@@ -178,7 +173,6 @@
   min-height: 28px;
   padding: 0 var(--space-12);
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(245, 247, 251, 0.4);
   font-size: var(--fs-caption);
   display: inline-flex;
   align-items: center;
@@ -203,7 +197,6 @@
   display: grid;
   gap: var(--space-12);
   padding: var(--space-24);
-  border: 1px solid var(--border);
   border-radius: var(--radius-20);
   background: var(--surface);
 }
@@ -223,7 +216,6 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-24);
   align-items: center;
-  border: 1px solid var(--border);
   border-radius: var(--radius-24);
   padding: var(--space-24);
   background: var(--surface);
@@ -254,10 +246,9 @@
 .split-panel__visual {
   min-height: 260px;
   border-radius: var(--radius-20);
-  border: 1px solid var(--border);
   background:
     radial-gradient(circle at 26% 30%, rgba(255, 255, 255, 0.55), transparent 38%),
-    linear-gradient(145deg, #e7eefb 0%, #dce9ff 45%, #f5f7fd 100%);
+    linear-gradient(145deg, #fbe7e7 0%, #ffdcdc 45%, #fdf5f5 100%);
 }
 
 .proof-grid {
@@ -267,7 +258,6 @@
 .proof-item {
   display: grid;
   gap: var(--space-8);
-  border: 1px solid var(--border);
   border-radius: var(--radius-16);
   padding: var(--space-20, 20px);
   background: var(--surface);
@@ -284,7 +274,6 @@
 }
 
 .faq-cta {
-  border: 1px solid var(--border);
   border-radius: var(--radius-24);
   background: var(--surface);
   padding: var(--space-24);
@@ -295,7 +284,6 @@
 }
 
 .faq-cta details {
-  border: 1px solid var(--border);
   border-radius: var(--radius-12);
   padding: var(--space-12) var(--space-16);
 }
@@ -311,7 +299,6 @@
 }
 
 .faq-cta__action {
-  border: 1px solid var(--border);
   border-radius: var(--radius-16);
   padding: var(--space-20, 20px);
   background: var(--surface-muted);
