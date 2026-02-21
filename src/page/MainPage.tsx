@@ -7,7 +7,11 @@ import Grid from '../components/layout/Grid';
 import Section from '../components/layout/Section';
 import Stack from '../components/layout/Stack';
 
-const MainPage = () => {
+type MainPageProps = {
+  isLoggedIn?: boolean;
+};
+
+const MainPage = ({ isLoggedIn = false }: MainPageProps) => {
   const onNavClick = (event: MouseEvent<HTMLAnchorElement>, path: string) => {
     event.preventDefault();
     window.history.pushState({}, '', path);
@@ -125,27 +129,59 @@ const MainPage = () => {
         <Container>
           <div className="faq-cta">
             <Stack gap="var(--space-16)">
-              <h2 className="section-title-xl">자주 묻는 질문</h2>
-              <details>
-                <summary>회원가입 없이 복권을 열 수 있나요?</summary>
-                <p>현재는 계정 생성 후 복권 참여가 가능합니다.</p>
-              </details>
-              <details>
-                <summary>당첨 결과는 어디서 확인하나요?</summary>
-                <p>당첨내역 페이지에서 최근 기록을 확인할 수 있습니다.</p>
-              </details>
+              <h2 className="section-title-xl">{isLoggedIn ? '빠른 이동' : '자주 묻는 질문'}</h2>
+              {isLoggedIn ? (
+                <>
+                  <details>
+                    <summary>내 정보는 어디서 수정하나요?</summary>
+                    <p>회원정보 수정 페이지에서 연락처/배송지를 바로 수정할 수 있습니다.</p>
+                  </details>
+                  <details>
+                    <summary>최근 당첨 결과는 어디서 확인하나요?</summary>
+                    <p>당첨내역 페이지에서 최근 기록을 확인할 수 있습니다.</p>
+                  </details>
+                </>
+              ) : (
+                <>
+                  <details>
+                    <summary>회원가입 없이 복권을 열 수 있나요?</summary>
+                    <p>현재는 계정 생성 후 복권 참여가 가능합니다.</p>
+                  </details>
+                  <details>
+                    <summary>당첨 결과는 어디서 확인하나요?</summary>
+                    <p>당첨내역 페이지에서 최근 기록을 확인할 수 있습니다.</p>
+                  </details>
+                </>
+              )}
             </Stack>
             <Stack className="faq-cta__action" gap="var(--space-16)">
-              <p>준비되었다면 지금 바로 시작하세요.</p>
-              <a
-                className="action action--primary"
-                href="/signup"
-                onClick={(event) => {
-                  onNavClick(event, '/signup');
-                }}
-              >
-                회원가입 하고 시작하기
-              </a>
+              {isLoggedIn ? (
+                <>
+                  <p>복권을 더 열어보거나 계정 정보를 관리하세요.</p>
+                  <a
+                    className="action action--primary"
+                    href="/profile/edit"
+                    onClick={(event) => {
+                      onNavClick(event, '/profile/edit');
+                    }}
+                  >
+                    회원정보 수정하기
+                  </a>
+                </>
+              ) : (
+                <>
+                  <p>준비되었다면 지금 바로 시작하세요.</p>
+                  <a
+                    className="action action--primary"
+                    href="/signup"
+                    onClick={(event) => {
+                      onNavClick(event, '/signup');
+                    }}
+                  >
+                    회원가입 하고 시작하기
+                  </a>
+                </>
+              )}
             </Stack>
           </div>
         </Container>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import MainLayout from './layout/MainLayout';
 import LoginPage from './page/LoginPage';
+import MainPage from './page/MainPage';
 import ProfileEditPage from './page/ProfileEditPage';
 import SignUpPage from './page/SignUpPage';
 import { getNavItems, ROUTE_COMPONENTS } from './router/routes';
@@ -22,6 +23,10 @@ export default function App() {
       navigate('/login');
     }
 
+    if (isLoggedIn && currentPath === '/signup') {
+      navigate('/profile/edit');
+    }
+
     if (isLoggedIn && currentPath === '/login') {
       navigate('/profile/edit');
     }
@@ -30,6 +35,10 @@ export default function App() {
   const navItems = getNavItems(isLoggedIn);
 
   const CurrentPage = (() => {
+    if (currentPath === '/') {
+      return <MainPage isLoggedIn={isLoggedIn} />;
+    }
+
     if (currentPath === '/login') {
       return (
         <LoginPage
