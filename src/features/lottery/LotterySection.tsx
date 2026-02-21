@@ -15,6 +15,7 @@ const LotterySection = () => {
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [openingTicketId, setOpeningTicketId] = useState<number | null>(null);
+  const [scratchEnabledTicketId, setScratchEnabledTicketId] = useState<number | null>(null);
   const [pendingTicket, setPendingTicket] = useState<Ticket | null>(null);
   const [resultPrize, setResultPrize] = useState<Prize | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -84,6 +85,7 @@ const LotterySection = () => {
         });
 
         setResultPrize(openedTicket.prize);
+        setScratchEnabledTicketId((previous) => (previous === ticket.id ? null : previous));
         setOpeningTicketId(null);
       }, OPEN_ANIMATION_MS);
     } catch (error) {
@@ -105,19 +107,14 @@ const LotterySection = () => {
     setPendingTicket(null);
   };
 
-  const confirmAndOpenTicket = async () => {
+  const confirmScratch = () => {
     if (!pendingTicket) {
       return;
     }
 
-    const target = pendingTicket;
+    const targetId = pendingTicket.id;
     setPendingTicket(null);
-    await openTicket(target);
-  };
-
-  const openTicketWithConfirm = async (ticket: Ticket) => {
-    requestTicketConfirm(ticket);
-    throw new Error('OPEN_CONFIRM_PENDING');
+    setScratchEnabledTicketId(targetId);
   };
 
   return (
@@ -144,10 +141,12 @@ const LotterySection = () => {
               {tickets.map((ticket) => (
                 <TicketCard
                   key={ticket.id}
+                  canScratch={scratchEnabledTicketId === ticket.id}
                   ticket={ticket}
                   isAnyOpening={openingTicketId !== null}
                   isOpening={openingTicketId === ticket.id}
-                  onOpen={openTicketWithConfirm}
+                  onRequestScratch={requestTicketConfirm}
+                  onOpen={openTicket}
                   prize={resultPrize ?? undefined}
                 />
               ))}
@@ -162,8 +161,8 @@ const LotterySection = () => {
               <Button type="button" variant="secondary" onClick={closeConfirm}>
                 취소
               </Button>
-              <Button type="button" onClick={() => void confirmAndOpenTicket()}>
-                개봉하기
+              <Button type="button" onClick={confirmScratch}>
+                스크래치 시작
               </Button>
             </div>
           </Modal>

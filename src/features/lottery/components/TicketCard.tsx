@@ -6,8 +6,10 @@ import type { Prize, Ticket } from '../../../types/types';
 
 export type TicketCardProps = {
   ticket: Ticket;
+  canScratch: boolean;
   isOpening: boolean;
   isAnyOpening: boolean;
+  onRequestScratch: (ticket: Ticket) => void;
   onOpen: (ticket: Ticket) => Promise<void>;
   prize?: Prize;
 };
@@ -15,7 +17,15 @@ export type TicketCardProps = {
 const SCRATCH_RADIUS = 24;
 const REVEAL_THRESHOLD = 0.1;
 
-const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCardProps) => {
+const TicketCard = ({
+  ticket,
+  canScratch,
+  isOpening,
+  isAnyOpening,
+  onRequestScratch,
+  onOpen,
+  prize,
+}: TicketCardProps) => {
   const isOpened = ticket.opened;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isScratching = useRef(false);
@@ -159,6 +169,11 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
     };
 
     const onMouseDown = (e: MouseEvent) => {
+      if (!canScratch) {
+        onRequestScratch(ticket);
+        return;
+      }
+
       isScratching.current = true;
       triggerFetch();
       const pos = getPos(e, canvas);
@@ -182,6 +197,11 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
 
     const onTouchStart = (e: TouchEvent) => {
       e.preventDefault();
+      if (!canScratch) {
+        onRequestScratch(ticket);
+        return;
+      }
+
       isScratching.current = true;
       triggerFetch();
       const pos = getPos(e, canvas);
@@ -219,7 +239,7 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
       canvas.removeEventListener('touchmove', onTouchMove);
       canvas.removeEventListener('touchend', onTouchEnd);
     };
-  }, [isOpened, onOpen, ticket]);
+  }, [canScratch, isOpened, onOpen, onRequestScratch, ticket]);
 
   return (
     <div className="ticket">
