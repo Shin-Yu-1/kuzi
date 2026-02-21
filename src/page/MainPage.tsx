@@ -1,7 +1,11 @@
 import './Page.css';
 
 import type { MouseEvent } from 'react';
+import { useEffect, useState } from 'react';
 
+import figure1 from '../assets/images/Miku_figure(1).png';
+import figure2 from '../assets/images/Miku_figure(2).png';
+import figure3 from '../assets/images/Miku_figure(3).png';
 import Container from '../components/layout/Container';
 import Grid from '../components/layout/Grid';
 import Section from '../components/layout/Section';
@@ -12,11 +16,29 @@ type MainPageProps = {
 };
 
 const MainPage = ({ isLoggedIn = false }: MainPageProps) => {
+  const [heroImageIndex, setHeroImageIndex] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    const id = window.setInterval(() => {
+      setHeroImageIndex((prev) => (prev + 1) % 3);
+    }, 3000);
+
+    return () => {
+      window.clearInterval(id);
+    };
+  }, []);
+
   const onNavClick = (event: MouseEvent<HTMLAnchorElement>, path: string) => {
     event.preventDefault();
     window.history.pushState({}, '', path);
     window.dispatchEvent(new PopStateEvent('popstate'));
   };
+
+  const heroImages = [figure1, figure2, figure3];
 
   return (
     <div className="landing" aria-label="메인 소개 페이지">
@@ -53,6 +75,13 @@ const MainPage = ({ isLoggedIn = false }: MainPageProps) => {
             </Stack>
 
             <div className="hero-media" aria-hidden="true">
+              <img
+                key={heroImages[heroImageIndex]}
+                className="hero-media__image"
+                src={heroImages[heroImageIndex]}
+                alt=""
+                loading="eager"
+              />
               <div className="hero-media__chip">Today&apos;s Draw</div>
               <p className="hero-media__title">SCRATCH TO REVEAL</p>
               <p className="hero-media__body">간결한 화면에서 바로 긁고, 바로 확인하세요.</p>

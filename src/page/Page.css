@@ -195,6 +195,23 @@
   box-shadow: var(--shadow-2);
 }
 
+.hero-media__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.46;
+  animation: heroFadeIn 420ms ease;
+}
+
+.hero-media__chip,
+.hero-media__title,
+.hero-media__body {
+  position: relative;
+  z-index: 1;
+}
+
 .hero-media__chip {
   justify-self: start;
   min-height: 28px;
@@ -215,6 +232,15 @@
 
 .hero-media__body {
   color: rgba(245, 247, 251, 0.85);
+}
+
+@keyframes heroFadeIn {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 0.46;
+  }
 }
 
 .feature-grid {
