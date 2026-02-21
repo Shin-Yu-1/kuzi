@@ -93,3 +93,8 @@ src/
 - 이 프로젝트는 OpenAI Codex를 활용해 리스킨/컴포넌트 리팩터링/문서화 작업을 진행했습니다.
 - 반복 작업(스타일 토큰 정리, 구조화, 문서 업데이트)은 Codex를 통해 빠르게 수행하고,
   최종 동작 검증은 `pnpm run lint`, `pnpm run build`로 확인합니다.
+
+## Screenshot
+<img width="2988" height="1724" alt="image" src="https://github.com/user-attachments/assets/cd86ffea-6e60-4dc3-b00f-0f3b63dd5c4a" />
+<img width="2990" height="1724" alt="image" src="https://github.com/user-attachments/assets/8bfb1ebd-db4b-4d73-a5eb-7e5f75c23310" />
+
