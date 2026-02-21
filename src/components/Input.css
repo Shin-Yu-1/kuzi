@@ -1,0 +1,48 @@
+.ui-input__wrapper {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.ui-input__label {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ui-input {
+  min-height: var(--tap-min);
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-16);
+  background: var(--surface);
+  padding: 0 var(--space-16);
+  color: var(--text);
+  font-size: 0.97rem;
+  transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.ui-input::placeholder {
+  color: var(--muted);
+}
+
+.ui-input:hover {
+  border-color: color-mix(in srgb, var(--text) 16%, var(--border));
+}
+
+.ui-input:focus {
+  border-color: color-mix(in srgb, var(--focus) 64%, var(--border));
+}
+
+.ui-input.is-error {
+  border-color: #c8372d;
+}
+
+.ui-input__helper {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+
+.ui-input__error {
+  font-size: var(--fs-caption);
+  color: #c8372d;
+}
