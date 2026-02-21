@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 
-import type { ApiResponse, LotteryResponse, OpenedTicket } from '../types/types';
-import { createMock } from './data';
+import type { ApiResponse, LotteryResponse, OpenedTicket, ProductCatalogResponse } from '../types/types';
+import { createMock, PRODUCT_CATALOG } from './data';
 
 const { tickets, lastOne, prizeByTicket } = createMock();
 
@@ -13,11 +13,26 @@ export const handlers = [
     );
   }),
 
+  http.get('/api/products', async () => {
+    return HttpResponse.json<ApiResponse<ProductCatalogResponse>>(
+      {
+        status: 200,
+        message: '상품 목록 조회 성공',
+        data: {
+          products: PRODUCT_CATALOG,
+        },
+      },
+      {
+        status: 200,
+      },
+    );
+  }),
+
   http.post('/api/lotteries/:ticketId/open', async ({ params }) => {
     const ticketId = Number(params.ticketId);
-    const ticket = tickets.find((item) => item.id === ticketId);
+    const ticketIndex = tickets.findIndex((item) => item.id === ticketId);
 
-    if (!ticket) {
+    if (ticketIndex < 0) {
       return HttpResponse.json<ApiResponse<OpenedTicket | null>>(
         {
           status: 404,
@@ -30,9 +45,9 @@ export const handlers = [
       );
     }
 
+    const ticket = tickets[ticketIndex];
     const prize = prizeByTicket.get(ticket.id)!;
 
-    // 이미 개봉
     if (ticket.opened) {
       return HttpResponse.json<ApiResponse<OpenedTicket>>(
         {
@@ -50,15 +65,18 @@ export const handlers = [
       );
     }
 
+    const openedTicket: OpenedTicket = {
+      id: ticket.id,
+      opened: true,
+      prize,
+    };
+    tickets[ticketIndex] = openedTicket;
+
     return HttpResponse.json<ApiResponse<OpenedTicket>>(
       {
         status: 200,
         message: '복권 개봉 성공',
-        data: {
-          id: ticket.id,
-          opened: true,
-          prize,
-        },
+        data: openedTicket,
       },
       {
         status: 200,

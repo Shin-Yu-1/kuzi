@@ -20,11 +20,11 @@ const MainPage = () => {
         <Container>
           <div className="landing-hero">
             <Stack className="landing-hero__copy" gap="var(--space-24)">
-              <p className="eyebrow">KUZI LOTTERY</p>
+              <p className="eyebrow">TODAY'S LOTTERY</p>
               <h1 className="display-title">원하는 굿즈를 만나는 가장 선명한 방법</h1>
               <p className="lead-copy">
-                5초 안에 이해되는 참여 흐름과 즉시 확인 가능한 결과. KUZI는 불필요한 단계 없이 복권 경험에만
-                집중합니다.
+                5초 안에 이해되는 참여 흐름과 즉시 확인 가능한 결과. KUZI는 불필요한 단계 없이 복권
+                경험에만 집중합니다.
               </p>
               <div className="action-row">
                 <a
@@ -62,7 +62,9 @@ const MainPage = () => {
           <Grid columns={3} className="feature-grid">
             <article className="feature-card">
               <h2>명확한 다음 행동</h2>
-              <p>항상 한 화면에 한 가지 핵심 행동만 강조해, 사용자가 고민 없이 진행할 수 있습니다.</p>
+              <p>
+                항상 한 화면에 한 가지 핵심 행동만 강조해, 사용자가 고민 없이 진행할 수 있습니다.
+              </p>
             </article>
             <article className="feature-card">
               <h2>빠른 결과 확인</h2>
@@ -82,7 +84,8 @@ const MainPage = () => {
             <Stack gap="var(--space-16)">
               <h2 className="section-title-xl">복잡한 설명 대신 핵심 정보 먼저</h2>
               <p className="section-copy">
-                상품, 복권, 당첨내역, 프로필 관리까지 주요 작업을 메뉴에서 바로 찾을 수 있도록 구조를 단순화했습니다.
+                상품, 복권, 당첨내역, 프로필 관리까지 주요 작업을 메뉴에서 바로 찾을 수 있도록
+                구조를 단순화했습니다.
               </p>
               <a
                 className="text-link"

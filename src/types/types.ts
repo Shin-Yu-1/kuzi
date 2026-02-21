@@ -51,6 +51,20 @@ export type LotteryResponse = {
   lastOne: LastOne;
 };
 
+export type ProductCatalogItem = {
+  id: number;
+  grade: Grade;
+  name: string;
+  qty: number;
+  price: number;
+  series: string;
+  imageKey: string;
+};
+
+export type ProductCatalogResponse = {
+  products: ProductCatalogItem[];
+};
+
 export type ApiResponse<T> = {
   status: number;
   message: string;

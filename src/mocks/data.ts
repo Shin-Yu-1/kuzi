@@ -1,15 +1,13 @@
-import type { Grade, LastOne, Prize, Ticket } from '../types/types';
+import type { Grade, LastOne, Prize, ProductCatalogItem, Ticket } from '../types/types';
 
 const ITEM_MAP: Record<Grade, string> = {
   A: '유키 미쿠 ~2026~ 피규어',
   B: '유키 미쿠 2026 빅 아크릴 스탠드',
-
   C: '유키 미쿠 2011 빅 아크릴 스탠드',
   D: '유키 미쿠 2012 빅 아크릴 스탠드',
   E: '유키 미쿠 2013 빅 아크릴 스탠드',
   F: '유키 미쿠 2014 빅 아크릴 스탠드',
   G: '유키 미쿠 2015 빅 아크릴 스탠드',
-
   H: '유키 미쿠 2016 빅 아크릴 스탠드',
   I: '유키 미쿠 2017 빅 아크릴 스탠드',
   J: '유키 미쿠 2018 빅 아크릴 스탠드',
@@ -17,11 +15,9 @@ const ITEM_MAP: Record<Grade, string> = {
   L: '유키 미쿠 2020 빅 아크릴 스탠드',
   M: '유키 미쿠 2021 빅 아크릴 스탠드',
   N: '유키 미쿠 2022 빅 아크릴 스탠드',
-
   O: '유키 미쿠 2023 빅 아크릴 스탠드',
   P: '유키 미쿠 2024 빅 아크릴 스탠드',
   Q: '유키 미쿠 2025 빅 아크릴 스탠드',
-
   R: '유키미쿠 올스타즈 러버 참',
   S: '유키미쿠 올스타즈 클리어 포스터',
 };
@@ -53,6 +49,21 @@ const GRADE_COUNTS: Record<Grade, number> = {
   R: 25,
   S: 26,
 };
+
+export const PRODUCT_CATALOG: ProductCatalogItem[] = [
+  { id: 1, grade: 'A', name: '유키 미쿠 ~2026~ 피규어', qty: 2, price: 129000, series: 'Figure', imageKey: 'figure-1' },
+  { id: 2, grade: 'A', name: '유키 미쿠 ~2026~ 피규어 스페셜', qty: 2, price: 129000, series: 'Figure', imageKey: 'figure-2' },
+  { id: 3, grade: 'B', name: '빅 아크릴 스탠드 2026', qty: 4, price: 29000, series: 'Acrylic Stand', imageKey: 'stand-1' },
+  { id: 4, grade: 'C', name: '빅 아크릴 스탠드 2025', qty: 4, price: 29000, series: 'Acrylic Stand', imageKey: 'stand-2' },
+  { id: 5, grade: 'D', name: '빅 아크릴 스탠드 2024', qty: 4, price: 29000, series: 'Acrylic Stand', imageKey: 'stand-3' },
+  { id: 6, grade: 'R', name: '올스타즈 러버 참 5종', qty: 25, price: 14000, series: 'Keyring', imageKey: 'keyring-1' },
+  { id: 7, grade: 'R', name: '올스타즈 러버 참 클래식', qty: 25, price: 14000, series: 'Keyring', imageKey: 'keyring-2' },
+  { id: 8, grade: 'S', name: '클리어 포스터 스카이', qty: 26, price: 12000, series: 'Poster', imageKey: 'file-1' },
+  { id: 9, grade: 'S', name: '클리어 포스터 스노우', qty: 26, price: 12000, series: 'Poster', imageKey: 'file-2' },
+  { id: 10, grade: 'B', name: '빅 아크릴 스탠드 레트로', qty: 4, price: 29000, series: 'Acrylic Stand', imageKey: 'stand-4' },
+  { id: 11, grade: 'B', name: '빅 아크릴 스탠드 파스텔', qty: 4, price: 29000, series: 'Acrylic Stand', imageKey: 'stand-5' },
+  { id: 12, grade: 'R', name: '러버 참 스페셜 에디션', qty: 25, price: 14000, series: 'Keyring', imageKey: 'keyring-3' },
+];
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
