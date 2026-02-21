@@ -152,7 +152,9 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
     const triggerFetch = () => {
       if (!hasFetched.current) {
         hasFetched.current = true;
-        void onOpen(ticket);
+        void onOpen(ticket).catch(() => {
+          hasFetched.current = false;
+        });
       }
     };
 

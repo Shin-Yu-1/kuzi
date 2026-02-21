@@ -2,8 +2,10 @@ import './LotterySection.css';
 
 import { useEffect, useMemo, useState } from 'react';
 
+import Button from '../../components/Button';
 import Container from '../../components/layout/Container';
 import Section from '../../components/layout/Section';
+import Modal from '../../components/Modal';
 import type { ApiResponse, LotteryResponse, OpenTicket, Prize, Ticket } from '../../types/types';
 import TicketCard from './components/TicketCard';
 
@@ -13,6 +15,7 @@ const LotterySection = () => {
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [openingTicketId, setOpeningTicketId] = useState<number | null>(null);
+  const [pendingTicket, setPendingTicket] = useState<Ticket | null>(null);
   const [resultPrize, setResultPrize] = useState<Prize | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
 
@@ -94,6 +97,29 @@ const LotterySection = () => {
     }
   };
 
+  const requestTicketConfirm = (ticket: Ticket) => {
+    setPendingTicket(ticket);
+  };
+
+  const closeConfirm = () => {
+    setPendingTicket(null);
+  };
+
+  const confirmAndOpenTicket = async () => {
+    if (!pendingTicket) {
+      return;
+    }
+
+    const target = pendingTicket;
+    setPendingTicket(null);
+    await openTicket(target);
+  };
+
+  const openTicketWithConfirm = async (ticket: Ticket) => {
+    requestTicketConfirm(ticket);
+    throw new Error('OPEN_CONFIRM_PENDING');
+  };
+
   return (
     <Section tight aria-label="메인 복권 영역">
       <Container>
@@ -121,12 +147,26 @@ const LotterySection = () => {
                   ticket={ticket}
                   isAnyOpening={openingTicketId !== null}
                   isOpening={openingTicketId === ticket.id}
-                  onOpen={openTicket}
+                  onOpen={openTicketWithConfirm}
                   prize={resultPrize ?? undefined}
                 />
               ))}
             </section>
           )}
+
+          <Modal title="복권 개봉 확인" open={pendingTicket !== null} onClose={closeConfirm}>
+            <p>
+              {pendingTicket ? `${pendingTicket.id}번 복권을 개봉할까요?` : '복권을 개봉할까요?'}
+            </p>
+            <div style={{ marginTop: '16px', display: 'flex', gap: '8px' }}>
+              <Button type="button" variant="secondary" onClick={closeConfirm}>
+                취소
+              </Button>
+              <Button type="button" onClick={() => void confirmAndOpenTicket()}>
+                개봉하기
+              </Button>
+            </div>
+          </Modal>
         </section>
       </Container>
     </Section>
