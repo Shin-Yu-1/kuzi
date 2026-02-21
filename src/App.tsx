@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import MainLayout from './layout/MainLayout';
+import LoginPage from './page/LoginPage';
 import ProfileEditPage from './page/ProfileEditPage';
 import SignUpPage from './page/SignUpPage';
 import { getNavItems, ROUTE_COMPONENTS } from './router/routes';
@@ -18,10 +19,10 @@ export default function App() {
 
   useEffect(() => {
     if (!isLoggedIn && currentPath === '/profile/edit') {
-      navigate('/signup');
+      navigate('/login');
     }
 
-    if (isLoggedIn && currentPath === '/signup') {
+    if (isLoggedIn && currentPath === '/login') {
       navigate('/profile/edit');
     }
   }, [currentPath, isLoggedIn, navigate]);
@@ -29,6 +30,17 @@ export default function App() {
   const navItems = getNavItems(isLoggedIn);
 
   const CurrentPage = (() => {
+    if (currentPath === '/login') {
+      return (
+        <LoginPage
+          onLoginSuccess={() => {
+            setIsLoggedIn(true);
+            navigate('/profile/edit');
+          }}
+        />
+      );
+    }
+
     if (currentPath === '/signup') {
       return (
         <SignUpPage
@@ -45,7 +57,7 @@ export default function App() {
         <ProfileEditPage
           onLogout={() => {
             setIsLoggedIn(false);
-            navigate('/signup');
+            navigate('/login');
           }}
         />
       );
@@ -56,7 +68,16 @@ export default function App() {
   })();
 
   return (
-    <MainLayout currentPath={currentPath} navItems={navItems} onNavigate={navigate}>
+    <MainLayout
+      currentPath={currentPath}
+      navItems={navItems}
+      isLoggedIn={isLoggedIn}
+      onLogout={() => {
+        setIsLoggedIn(false);
+        navigate('/login');
+      }}
+      onNavigate={navigate}
+    >
       {CurrentPage}
     </MainLayout>
   );

@@ -15,10 +15,11 @@
 
 .app-header__inner {
   min-height: 72px;
-  display: grid;
-  grid-template-columns: auto auto 1fr;
+  display: flex;
   align-items: center;
   column-gap: var(--space-16);
+  flex-direction: row;
+  justify-content: space-between;
 }
 
 .brand {
@@ -95,11 +96,16 @@
   background: color-mix(in srgb, var(--accent) 10%, var(--surface));
 }
 
+.user-menu-wrap {
+  position: relative;
+}
+
 .header-cta {
   min-height: var(--tap-min);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   padding-inline: var(--space-16);
   border-radius: var(--radius-pill);
   background: var(--accent);
@@ -110,9 +116,42 @@
   transition: transform var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard);
 }
 
+.header-cta--user {
+  border: 1px solid color-mix(in srgb, var(--accent) 16%, var(--border));
+}
+
 .header-cta:hover {
   transform: translateY(-1px);
   opacity: 0.94;
+}
+
+.user-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 180px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-12);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  display: grid;
+  gap: 4px;
+}
+
+.user-menu__item {
+  min-height: 40px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--text);
+}
+
+.user-menu__item:hover {
+  background: var(--surface-muted);
 }
 
 .app-main {
@@ -163,6 +202,11 @@
   .nav-list a {
     width: 100%;
     justify-content: flex-start;
+  }
+
+  .user-menu {
+    position: static;
+    box-shadow: none;
   }
 
   .header-cta {

@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 
+import LoginPage from '../page/LoginPage';
 import LotteryPage from '../page/LotteryPage';
 import MainPage from '../page/MainPage';
 import ProductPage from '../page/ProductPage';
@@ -7,7 +8,7 @@ import ProfileEditPage from '../page/ProfileEditPage';
 import SignUpPage from '../page/SignUpPage';
 import WinnersPage from '../page/WinnersPage';
 
-export type RoutePath = '/' | '/products' | '/signup' | '/profile/edit' | '/winners' | '/lottery';
+export type RoutePath = '/' | '/products' | '/signup' | '/profile/edit' | '/winners' | '/lottery' | '/login';
 
 const CORE_NAV_ITEMS: Array<{ label: string; path: RoutePath }> = [
   { label: '메인', path: '/' },
@@ -19,7 +20,7 @@ const CORE_NAV_ITEMS: Array<{ label: string; path: RoutePath }> = [
 const SIGN_UP_NAV_ITEM = { label: '회원가입', path: '/signup' } as const;
 const PROFILE_EDIT_NAV_ITEM = { label: '회원정보 수정', path: '/profile/edit' } as const;
 
-const VALID_PATHS = new Set<RoutePath>(['/', '/products', '/lottery', '/signup', '/profile/edit', '/winners']);
+const VALID_PATHS = new Set<RoutePath>(['/', '/products', '/lottery', '/signup', '/profile/edit', '/winners', '/login']);
 
 export const getNavItems = (isLoggedIn: boolean): Array<{ label: string; path: RoutePath }> => {
   return [...CORE_NAV_ITEMS, isLoggedIn ? PROFILE_EDIT_NAV_ITEM : SIGN_UP_NAV_ITEM];
@@ -40,4 +41,5 @@ export const ROUTE_COMPONENTS: Record<RoutePath, ComponentType> = {
   '/lottery': LotteryPage,
   '/profile/edit': ProfileEditPage,
   '/winners': WinnersPage,
+  '/login': LoginPage,
 };
