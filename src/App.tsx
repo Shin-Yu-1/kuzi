@@ -3,13 +3,7 @@ import './styles/App.css';
 import { useEffect, useMemo, useState } from 'react';
 
 import TicketCard from './components/TicketCard';
-import type {
-  ApiResponse,
-  LotteryResponse,
-  OpenedTicket,
-  Prize,
-  Ticket,
-} from './types/types';
+import type { ApiResponse, LotteryResponse, Prize, Ticket } from './types/types';
 
 const OPEN_ANIMATION_MS = 900;
 
@@ -65,7 +59,7 @@ export default function App() {
       const response = await fetch(`/api/lotteries/${ticket.id}/open`, {
         method: 'POST',
       });
-      const payload = (await response.json()) as ApiResponse<OpenedTicket | null>;
+      const payload = (await response.json()) as ApiResponse<Ticket | null>;
 
       if (payload.status !== 200 || !payload.data) {
         throw new Error(payload.message);
@@ -84,7 +78,9 @@ export default function App() {
           });
         });
 
-        setResultPrize(openedTicket.prize);
+        console.warn(ticket, openingTicketId === ticket.id, openedTicket?.prize);
+
+        setResultPrize(openedTicket?.prize ?? null);
         setOpeningTicketId(null);
       }, OPEN_ANIMATION_MS);
     } catch (error) {
@@ -99,40 +95,39 @@ export default function App() {
   };
 
   return (
-    <main>
-      <section>
-        <h1 className="title">오늘의 KUZI</h1>
-        <p className="description">
-          총 <strong>{tickets.length}</strong>장 중 <strong>{remainingCount}</strong>장이
-          남아있습니다.
-        </p>
-      </section>
-
-      {errorMessage ? <p>{errorMessage}</p> : null}
-
-      {isLoading ? (
-        <p>복권을 준비하는 중입니다...</p>
-      ) : (
-        <section className="card__grid" aria-label="복권 목록">
-          {tickets.map((ticket) => (
-            <TicketCard
-              key={ticket.id}
-              ticket={ticket}
-              isOpening={openingTicketId === ticket.id}
-              onOpen={() => openTicket(ticket)}
-              prize={resultPrize ? resultPrize : undefined}
-            />
-          ))}
+    <>
+      <main>
+        <section>
+          <h1 className="title">오늘의 KUZI</h1>
+          <p className="description">
+            총 <strong>{tickets.length}</strong>장 중 <strong>{remainingCount}</strong>장이
+            남아있습니다.
+          </p>
         </section>
-      )}
 
-      <footer aria-live="polite">
-        {resultPrize ? (
-          <span>결과를 확인했습니다. 다른 티켓도 선택할 수 있습니다.</span>
+        {errorMessage ? <p>{errorMessage}</p> : null}
+
+        {isLoading ? (
+          <p>상품을 준비하는 중입니다...</p>
         ) : (
-          <span>티켓을 선택하세요.</span>
+          <section className="card__grid" aria-label="복권 목록">
+            {tickets.map((ticket) => (
+              <TicketCard
+                key={ticket.id}
+                ticket={ticket}
+                isAnyOpening={openingTicketId !== null} // ← 추가
+                isOpening={openingTicketId === ticket.id}
+                onOpen={() => openTicket(ticket)}
+                prize={resultPrize ?? undefined}
+              />
+            ))}
+          </section>
         )}
-      </footer>
-    </main>
+
+        <footer aria-live="polite">
+          언젠가 이 페이지를 방문한 당신에게 행운이 깃들길 바랍니다 🍀
+        </footer>
+      </main>
+    </>
   );
 }
