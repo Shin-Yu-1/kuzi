@@ -30,11 +30,21 @@ export type LastOne = {
   isLastOne: true;
 };
 
-export type Ticket = {
+export type ClosedTicket = {
   id: number;
   opened: false;
   prize?: Prize;
 };
+
+export type OpenTicket = {
+  id: number;
+  opened: true;
+  prize: Prize;
+};
+
+export type OpenedTicket = OpenTicket;
+
+export type Ticket = ClosedTicket | OpenTicket;
 
 export type LotteryResponse = {
   tickets: Ticket[];

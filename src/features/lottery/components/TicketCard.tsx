@@ -1,9 +1,8 @@
-// src/components/TicketCard.tsx
 import './TicketCard.css';
 
 import { useEffect, useRef } from 'react';
 
-import type { Prize, Ticket } from '../types/types';
+import type { Prize, Ticket } from '../../../types/types';
 
 export type TicketCardProps = {
   ticket: Ticket;
@@ -21,7 +20,7 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isScratching = useRef(false);
   const hasTriggered = useRef(false);
-  const hasFetched = useRef(false); // 최초 1회만 onOpen 호출
+  const hasFetched = useRef(false);
 
   const resolvedPrize: Prize | undefined = ticket.prize ?? prize;
   const gradeText = resolvedPrize?.grade ?? '';
@@ -29,20 +28,17 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
   const title = isOpened ? gradeText : '결과는';
   const desc = isOpened ? nameText : '긁어서 확인하세요';
 
-  // canvas 초기화
   useEffect(() => {
     if (isOpened) {
       return;
     }
 
     const canvas = canvasRef.current;
-
     if (!canvas) {
       return;
     }
 
     const ctx = canvas.getContext('2d');
-
     if (!ctx) {
       return;
     }
@@ -50,21 +46,24 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
     canvas.width = canvas.offsetWidth;
     canvas.height = canvas.offsetHeight;
 
-    ctx.fillStyle = '#3b82f6';
+    const rootStyles = getComputedStyle(document.documentElement);
+    const scratchFill = rootStyles.getPropertyValue('--ticket-scratch-fill').trim() || '#7a9fc8';
+
+    ctx.fillStyle = scratchFill;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.fillStyle = 'rgba(255,255,255,0.9)';
     ctx.font = 'bold 14px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(gradeText || title, canvas.width / 2, canvas.height / 2 - 10);
+    ctx.fillText(title, canvas.width / 2, canvas.height / 2 - 10);
     ctx.font = '11px sans-serif';
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
     ctx.fillText(desc, canvas.width / 2, canvas.height / 2 + 12);
 
     hasTriggered.current = false;
     hasFetched.current = false;
-  }, [isOpened]);
+  }, [desc, gradeText, isOpened, title]);
 
   const getPos = (e: MouseEvent | TouchEvent, canvas: HTMLCanvasElement) => {
     const rect = canvas.getBoundingClientRect();
@@ -86,13 +85,11 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
 
   const scratchAt = (x: number, y: number) => {
     const canvas = canvasRef.current;
-
     if (!canvas) {
       return;
     }
 
     const ctx = canvas.getContext('2d');
-
     if (!ctx) {
       return;
     }
@@ -109,13 +106,11 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
     }
 
     const canvas = canvasRef.current;
-
     if (!canvas) {
       return;
     }
 
     const ctx = canvas.getContext('2d');
-
     if (!ctx) {
       return;
     }
@@ -133,7 +128,6 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
 
     if (ratio >= REVEAL_THRESHOLD) {
       hasTriggered.current = true;
-      // canvas 페이드아웃 후 제거
       canvas.classList.add('ticket__scratch--revealing');
       canvas.addEventListener(
         'animationend',
@@ -223,7 +217,7 @@ const TicketCard = ({ ticket, isOpening, isAnyOpening, onOpen, prize }: TicketCa
       canvas.removeEventListener('touchmove', onTouchMove);
       canvas.removeEventListener('touchend', onTouchEnd);
     };
-  }, [isOpened, ticket]);
+  }, [isOpened, onOpen, ticket]);
 
   return (
     <div className="ticket">
