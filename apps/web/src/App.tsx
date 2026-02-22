@@ -9,6 +9,8 @@ import { getNavItems, ROUTE_COMPONENTS } from './router/routes';
 import { useRouteState } from './router/useRouteState';
 import { authStorage, getMe, logout as logoutRequest } from './services/auth';
 
+const LEGACY_LOGIN_FLAG_KEY = 'kuzi:isLoggedIn';
+
 export default function App() {
   const { currentPath, navigate } = useRouteState();
   const [isAuthReady, setIsAuthReady] = useState(false);
@@ -17,6 +19,7 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
+    localStorage.removeItem(LEGACY_LOGIN_FLAG_KEY);
 
     const bootstrapAuth = async () => {
       const token = authStorage.getToken();
@@ -95,6 +98,7 @@ export default function App() {
       // Clear local auth even if server logout fails.
     } finally {
       authStorage.clearToken();
+      localStorage.removeItem(LEGACY_LOGIN_FLAG_KEY);
       setIsLoggedIn(false);
       setCurrentUserId('');
       navigate('/login');
