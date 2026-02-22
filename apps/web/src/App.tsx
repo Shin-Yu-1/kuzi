@@ -115,9 +115,12 @@ export default function App() {
       return (
         <LoginPage
           onLoginSuccess={(userId) => {
+            const params = new URLSearchParams(window.location.search);
+            const returnTo = params.get('returnTo') || '/';
+
             setIsLoggedIn(true);
             setCurrentUserId(userId);
-            navigate('/');
+            navigate(returnTo);
           }}
         />
       );
