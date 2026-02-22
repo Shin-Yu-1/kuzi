@@ -12,7 +12,7 @@ export const usePaymentPrepare = () => {
     setError(null);
 
     try {
-      const result = await preparePayment();
+      const result = await preparePayment({ qty: 1 });
       setData(result);
       return result;
     } catch (error) {

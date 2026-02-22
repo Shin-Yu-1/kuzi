@@ -13,6 +13,8 @@ const PaymentFailPage = () => {
   const { isOpen, openModal, message: modalMessage } = failureModal;
   const message = params.get('message') || '결제 처리 중 오류가 발생했습니다.';
   const code = params.get('code');
+  const qty = Number(params.get('qty') ?? '1');
+  const checkoutQty = Number.isFinite(qty) && qty > 0 ? Math.floor(qty) : 1;
 
   useEffect(() => {
     openModal(message);
@@ -38,7 +40,9 @@ const PaymentFailPage = () => {
         message={modalMessage || message}
         code={code}
         onClose={goLottery}
-        onRetry={goLottery}
+        onRetry={() => {
+          window.location.assign(`/payments/checkout?qty=${checkoutQty}`);
+        }}
         secondaryLabel="돌아가기"
       />
     </Section>

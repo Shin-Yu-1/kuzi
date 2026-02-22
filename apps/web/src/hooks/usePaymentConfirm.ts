@@ -12,12 +12,18 @@ const parseConfirmInput = (params: URLSearchParams): ConfirmInput => {
   const paymentKey = params.get('paymentKey') ?? '';
   const orderId = params.get('orderId') ?? '';
   const amount = Number(params.get('amount') ?? Number.NaN);
+  const qty = Number(params.get('qty') ?? '1');
+  const normalizedQty = Number.isFinite(qty) && qty > 0 ? Math.floor(qty) : 1;
 
   if (!paymentKey || !orderId || !Number.isFinite(amount)) {
     throw new Error('결제 성공 응답값이 올바르지 않습니다.');
   }
 
-  if (amount !== KUJI_PRICE) {
+  if (amount <= 0 || amount % KUJI_PRICE !== 0) {
+    throw new Error('결제 금액이 올바르지 않습니다.');
+  }
+
+  if (amount !== normalizedQty * KUJI_PRICE) {
     throw new Error('결제 금액이 올바르지 않습니다.');
   }
 
@@ -48,8 +54,16 @@ export const usePaymentConfirm = () => {
     }
   }, []);
 
+  const confirmFromQuery = useCallback(
+    async (params: URLSearchParams) => {
+      return confirm(params);
+    },
+    [confirm],
+  );
+
   return {
     confirm,
+    confirmFromQuery,
     result,
     isLoading,
     error,

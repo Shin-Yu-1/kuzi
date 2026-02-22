@@ -17,15 +17,16 @@ export type ConfirmPaymentRequest = {
 export type ConfirmPaymentSuccess = {
   ok: true;
   kujiGrantToken: string;
+  qty?: number;
 };
 
-export const preparePayment = async (): Promise<PreparePaymentResponse> => {
+export const preparePayment = async ({ qty }: { qty: number }): Promise<PreparePaymentResponse> => {
   const payload = await apiRequest<PreparePaymentResponse>('/payments/prepare', {
     method: 'POST',
-    body: {},
+    body: { qty },
   });
 
-  if (!payload.orderId || payload.amount !== KUJI_PRICE || !payload.orderName) {
+  if (!payload.orderId || !payload.orderName || !Number.isFinite(payload.amount) || payload.amount < KUJI_PRICE) {
     throw new Error('결제 주문 응답이 올바르지 않습니다.');
   }
 
@@ -47,8 +48,8 @@ export const confirmPayment = async (input: ConfirmPaymentRequest): Promise<Conf
 
 export const buildPaymentRedirectUrls = () => {
   const baseUrl = import.meta.env.VITE_BASE_URL || window.location.origin;
-  const successUrl = import.meta.env.VITE_SUCCESS_URL || `${baseUrl}/payment/success`;
-  const failUrl = import.meta.env.VITE_FAIL_URL || `${baseUrl}/payment/fail`;
+  const successUrl = import.meta.env.VITE_SUCCESS_URL || `${baseUrl}/payments/success`;
+  const failUrl = import.meta.env.VITE_FAIL_URL || `${baseUrl}/payments/fail`;
 
   return { baseUrl, successUrl, failUrl };
 };

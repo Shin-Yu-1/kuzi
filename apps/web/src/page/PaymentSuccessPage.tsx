@@ -16,12 +16,14 @@ const PaymentSuccessPage = () => {
   const paymentConfirm = usePaymentConfirm();
   const kujiGrant = useKujiGrant();
   const failureModal = usePaymentFailureModal();
-  const { confirm, isLoading, isSuccess } = paymentConfirm;
+  const qtyFromQuery = Number(params.get('qty') ?? '1');
+  const checkoutQty = Number.isFinite(qtyFromQuery) && qtyFromQuery > 0 ? Math.floor(qtyFromQuery) : 1;
+  const { confirmFromQuery, isLoading, isSuccess, result } = paymentConfirm;
   const { setGrantToken, setPaymentFlash } = kujiGrant;
   const { isOpen, message, openModal } = failureModal;
 
   useEffect(() => {
-    confirm(params)
+    confirmFromQuery(params)
       .then((result) => {
         setGrantToken(result.kujiGrantToken);
         setPaymentFlash('결제가 완료되었습니다. 쿠지를 1회 진행할 수 있습니다.');
@@ -32,7 +34,7 @@ const PaymentSuccessPage = () => {
       .catch(() => {
         // no-op
       });
-  }, [confirm, openModal, params, setGrantToken, setPaymentFlash]);
+  }, [confirmFromQuery, openModal, params, setGrantToken, setPaymentFlash]);
 
   const goLottery = () => {
     window.location.assign('/lottery');
@@ -54,7 +56,10 @@ const PaymentSuccessPage = () => {
             {isSuccess ? (
               <>
                 <p>결제가 완료되었습니다. 쿠지를 1회 진행할 수 있습니다.</p>
-                <p>결제 금액: {new Intl.NumberFormat('ko-KR').format(KUJI_PRICE)}원</p>
+                <p>
+                  결제 금액: {new Intl.NumberFormat('ko-KR').format(result?.qty ? result.qty * KUJI_PRICE : checkoutQty * KUJI_PRICE)}
+                  원
+                </p>
                 <Button type="button" onClick={goLottery} fullWidth>
                   복권 페이지로 이동
                 </Button>
@@ -68,7 +73,9 @@ const PaymentSuccessPage = () => {
         open={isOpen}
         message={message || '결제 검증에 실패했습니다. 다시 시도해주세요.'}
         onClose={goLottery}
-        onRetry={goLottery}
+        onRetry={() => {
+          window.location.assign(`/payments/checkout?qty=${checkoutQty}`);
+        }}
         secondaryLabel="복권 페이지로 이동"
       />
     </Section>
