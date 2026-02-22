@@ -19,7 +19,7 @@ export default function App() {
   }, [isLoggedIn]);
 
   useEffect(() => {
-    if (!isLoggedIn && currentPath === '/profile/edit') {
+    if (!isLoggedIn && (currentPath === '/profile/edit' || currentPath === '/lottery')) {
       navigate('/login');
     }
 
@@ -44,7 +44,7 @@ export default function App() {
         <LoginPage
           onLoginSuccess={() => {
             setIsLoggedIn(true);
-            navigate('/profile/edit');
+            navigate('/');
           }}
         />
       );
