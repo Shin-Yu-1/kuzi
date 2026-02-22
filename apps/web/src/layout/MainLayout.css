@@ -8,13 +8,13 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(14px);
 }
 
 .app-header__inner {
-  min-height: 72px;
+  min-height: 68px;
   display: flex;
   align-items: center;
   column-gap: var(--space-16);
@@ -25,12 +25,16 @@
 .brand {
   min-height: var(--tap-min);
   padding: 0 var(--space-12);
-  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  border-radius: var(--radius-8);
   font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--text);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
 }
 
 .brand:hover {
@@ -43,7 +47,8 @@
   width: var(--tap-min);
   min-height: var(--tap-min);
   padding: 0;
-  border-radius: var(--radius-12);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-8);
   background: var(--surface);
   align-items: center;
   justify-content: center;
@@ -76,12 +81,16 @@
   display: inline-flex;
   align-items: center;
   padding: 0 var(--space-12);
-  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  border-radius: var(--radius-8);
   color: var(--muted);
   text-decoration: none;
-  font-size: 0.92rem;
+  font-size: 14px;
   font-weight: 600;
-  transition: color var(--duration-fast) var(--ease-standard);
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
 }
 
 .nav-list a:hover {
@@ -92,8 +101,8 @@
 
 .nav-list a.is-active {
   color: var(--text);
-  border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  border-color: var(--border);
+  background: var(--surface-muted);
 }
 
 .user-menu-wrap {
@@ -107,22 +116,37 @@
   justify-content: center;
   gap: 8px;
   padding-inline: var(--space-16);
-  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  border-radius: var(--radius-8);
   background: var(--accent);
   color: var(--accent-contrast);
   text-decoration: none;
-  font-size: 0.93rem;
-  font-weight: 700;
-  transition: transform var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: var(--shadow-soft);
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
 }
 
 .header-cta--user {
-  border: 1px solid color-mix(in srgb, var(--accent) 16%, var(--border));
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: none;
 }
 
 .header-cta:hover {
   transform: translateY(-1px);
-  opacity: 0.94;
+  opacity: 1;
+  background: var(--accent-hover);
+  box-shadow: var(--shadow-1);
+}
+
+.header-cta--user:hover {
+  background: var(--surface-muted);
 }
 
 .user-menu {
@@ -132,26 +156,32 @@
   min-width: 180px;
   padding: 8px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-12);
+  border-radius: var(--radius-10);
   background: var(--surface);
-  box-shadow: var(--shadow-1);
+  box-shadow: var(--shadow-2);
   display: grid;
   gap: 4px;
 }
 
 .user-menu__item {
-  min-height: 40px;
+  min-height: 44px;
   width: 100%;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 0 10px;
-  border-radius: 10px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-8);
   color: var(--text);
+  font-size: 14px;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
 }
 
 .user-menu__item:hover {
   background: var(--surface-muted);
+  border-color: var(--border);
 }
 
 .app-main {
@@ -159,15 +189,17 @@
 }
 
 .app-footer {
-  padding: var(--space-32) var(--container-pad) var(--space-48);
+  margin-top: var(--space-24);
+  padding: var(--space-32) var(--container-pad) var(--space-40, 40px);
   text-align: center;
   color: var(--muted);
   font-size: var(--fs-caption);
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-muted) 72%, #ffffff 28%);
 }
 
 @media (max-width: 900px) {
   .app-header__inner {
-    grid-template-columns: auto 1fr auto;
     min-height: 64px;
   }
 
@@ -186,9 +218,10 @@
     align-items: stretch;
     gap: var(--space-12);
     padding: var(--space-16);
-    border-radius: var(--radius-16);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-12);
     background: color-mix(in srgb, var(--surface) 96%, transparent);
-    box-shadow: var(--shadow-1);
+    box-shadow: var(--shadow-2);
   }
 
   .app-nav.is-open {

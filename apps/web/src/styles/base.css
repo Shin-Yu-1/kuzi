@@ -9,7 +9,9 @@ body {
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   color: var(--text);
-  background: radial-gradient(circle at top, #ffffff 0%, var(--bg) 62%);
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--surface-muted) 65%, #ffffff 35%) 0%, transparent 42%),
+    linear-gradient(180deg, var(--bg) 0%, var(--surface-muted) 100%);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -webkit-user-select: none;
@@ -18,7 +20,7 @@ body {
 
 a {
   color: inherit;
-  text-decoration-color: color-mix(in srgb, var(--text) 24%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--text) 18%, transparent);
   text-underline-offset: 0.18em;
 }
 
@@ -44,17 +46,18 @@ textarea {
 }
 
 img {
+  max-width: 100%;
   -webkit-user-drag: none;
   user-select: none;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  background: color-mix(in srgb, var(--text) 14%, transparent);
 }
 
 :focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--focus) 80%, #ffffff 20%);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 16%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

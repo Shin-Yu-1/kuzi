@@ -7,21 +7,23 @@
   font-size: var(--fs-caption);
   font-weight: 600;
   color: var(--text);
+  line-height: 1.4;
 }
 
 .ui-input {
   min-height: var(--tap-min);
   width: 100%;
-  border-radius: var(--radius-16);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-8);
   background: var(--surface);
   padding: 0 var(--space-16);
   color: var(--text);
-  font-size: 0.97rem;
+  font-size: 14px;
   transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
 }
 
 .ui-input::placeholder {
-  color: var(--muted);
+  color: var(--muted-subtle);
 }
 
 .ui-input:hover {
@@ -29,19 +31,23 @@
 }
 
 .ui-input:focus {
-  border-color: color-mix(in srgb, var(--focus) 64%, var(--border));
+  border-color: color-mix(in srgb, var(--text) 22%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 8%, transparent);
 }
 
 .ui-input.is-error {
-  border-color: #c8372d;
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 14%, transparent);
 }
 
 .ui-input__helper {
   font-size: var(--fs-caption);
   color: var(--muted);
+  line-height: 1.4;
 }
 
 .ui-input__error {
   font-size: var(--fs-caption);
-  color: #c8372d;
+  color: var(--danger);
+  line-height: 1.4;
 }
