@@ -1,3 +1,5 @@
+import { apiRequest } from '../api/client';
+
 const ACCESS_TOKEN_KEY = 'kuzi:accessToken';
 
 type LoginResponse = {
@@ -55,28 +57,18 @@ export const login = async (userId: string, password: string): Promise<string> =
 };
 
 export const getMe = async (token: string): Promise<MeResponse> => {
-  const response = await fetch('/auth/me', {
+  return apiRequest<MeResponse>('/auth/me', {
     headers: {
       Authorization: `Bearer ${token}`,
     },
   });
-
-  if (!response.ok) {
-    throw new Error(await getErrorMessage(response, '사용자 정보를 불러오지 못했습니다.'));
-  }
-
-  return (await response.json()) as MeResponse;
 };
 
 export const logout = async (token: string): Promise<void> => {
-  const response = await fetch('/auth/logout', {
+  await apiRequest<unknown>('/auth/logout', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
     },
   });
-
-  if (!response.ok) {
-    throw new Error(await getErrorMessage(response, '로그아웃에 실패했습니다.'));
-  }
 };
