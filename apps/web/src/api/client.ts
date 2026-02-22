@@ -38,6 +38,17 @@ export const apiRequest = async <T>(path: string, init: RequestOptions = {}): Pr
   const payload = await parseJsonSafely(response);
 
   if (!response.ok) {
+    if (response.status === 401) {
+      window.dispatchEvent(
+        new CustomEvent('auth:unauthorized', {
+          detail: {
+            path: window.location.pathname + window.location.search,
+          },
+        }),
+      );
+      throw new Error('UNAUTHORIZED');
+    }
+
     const message =
       (payload?.message && typeof payload.message === 'string' ? payload.message : null) ?? '요청 처리에 실패했습니다.';
     const code = payload?.code && typeof payload.code === 'string' ? payload.code : undefined;
