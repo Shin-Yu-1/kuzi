@@ -4,11 +4,32 @@ import type { AddressInfo } from 'node:net';
 
 import type { Server } from 'node:http';
 import { createApp } from '../src/app.js';
+import type { PaymentGateway, TossConfirmRequest } from '../src/services/tossPaymentGateway.js';
 
 type Json = Record<string, unknown>;
 
 let server: Server;
 let baseUrl = '';
+
+class FakePaymentGateway implements PaymentGateway {
+  async confirmPayment(input: TossConfirmRequest) {
+    if (input.paymentKey === 'bad-status') {
+      return {
+        paymentKey: input.paymentKey,
+        orderId: input.orderId,
+        totalAmount: input.amount,
+        status: 'ABORTED',
+      };
+    }
+
+    return {
+      paymentKey: input.paymentKey,
+      orderId: input.orderId,
+      totalAmount: input.amount,
+      status: 'DONE',
+    };
+  }
+}
 
 const requestJson = async (path: string, init?: RequestInit) => {
   const response = await fetch(`${baseUrl}${path}`, {
@@ -24,7 +45,9 @@ const requestJson = async (path: string, init?: RequestInit) => {
 };
 
 before(async () => {
-  const app = createApp();
+  const app = createApp({
+    paymentGateway: new FakePaymentGateway(),
+  });
   server = app.listen(0);
   await new Promise<void>((resolve) => {
     server.once('listening', () => resolve());
@@ -42,6 +65,107 @@ after(async () => {
       }
       resolve();
     });
+  });
+});
+
+describe('payment APIs', () => {
+  it('prepare returns server-generated order and fixed amount', async () => {
+    const { response, data } = await requestJson('/payments/prepare', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+
+    assert.equal(response.status, 200);
+    assert.equal(typeof data.orderId, 'string');
+    assert.equal(data.amount, 7300);
+    assert.equal(typeof data.orderName, 'string');
+  });
+
+  it('confirm fails when amount mismatches fixed amount', async () => {
+    const prepare = await requestJson('/payments/prepare', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+
+    const { response, data } = await requestJson('/payments/confirm', {
+      method: 'POST',
+      body: JSON.stringify({
+        paymentKey: 'pay_1',
+        orderId: prepare.data.orderId,
+        amount: 1000,
+      }),
+    });
+
+    assert.equal(response.status, 400);
+    assert.deepEqual(data.ok, false);
+    assert.equal(typeof data.message, 'string');
+  });
+
+  it('confirm blocks duplicate order processing', async () => {
+    const prepare = await requestJson('/payments/prepare', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+
+    const first = await requestJson('/payments/confirm', {
+      method: 'POST',
+      body: JSON.stringify({
+        paymentKey: 'pay_dupe',
+        orderId: prepare.data.orderId,
+        amount: 7300,
+      }),
+    });
+
+    assert.equal(first.response.status, 200);
+    assert.deepEqual(first.data.ok, true);
+    assert.equal(typeof first.data.kujiGrantToken, 'string');
+
+    const second = await requestJson('/payments/confirm', {
+      method: 'POST',
+      body: JSON.stringify({
+        paymentKey: 'pay_dupe',
+        orderId: prepare.data.orderId,
+        amount: 7300,
+      }),
+    });
+
+    assert.equal(second.response.status, 409);
+    assert.deepEqual(second.data.ok, false);
+    assert.equal(typeof second.data.message, 'string');
+  });
+
+  it('consume grant succeeds once and fails on second use', async () => {
+    const prepare = await requestJson('/payments/prepare', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+
+    const confirm = await requestJson('/payments/confirm', {
+      method: 'POST',
+      body: JSON.stringify({
+        paymentKey: 'pay_grant',
+        orderId: prepare.data.orderId,
+        amount: 7300,
+      }),
+    });
+
+    const token = confirm.data.kujiGrantToken as string;
+    assert.equal(typeof token, 'string');
+
+    const firstConsume = await requestJson('/kuji/consume-grant', {
+      method: 'POST',
+      body: JSON.stringify({ kujiGrantToken: token }),
+    });
+    assert.equal(firstConsume.response.status, 200);
+    assert.deepEqual(firstConsume.data, { ok: true });
+
+    const secondConsume = await requestJson('/kuji/consume-grant', {
+      method: 'POST',
+      body: JSON.stringify({ kujiGrantToken: token }),
+    });
+    assert.equal(secondConsume.response.status, 400);
+    assert.deepEqual(secondConsume.data.ok, false);
+    assert.equal(typeof secondConsume.data.message, 'string');
   });
 });
 
