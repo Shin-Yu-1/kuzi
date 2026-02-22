@@ -1,0 +1,123 @@
+import { useEffect, useRef, useState } from 'react';
+
+const TOSS_WIDGET_SCRIPT_URL = 'https://js.tosspayments.com/v1/payment-widget';
+
+type InitArgs = {
+  containerId: string;
+  amount: number;
+  enabled: boolean;
+  customerKey?: string;
+};
+
+type RequestArgs = {
+  orderId: string;
+  orderName: string;
+  successUrl: string;
+  failUrl: string;
+  customerName?: string;
+  customerEmail?: string;
+};
+
+const loadScript = async () => {
+  if (window.PaymentWidget) {
+    return;
+  }
+
+  await new Promise<void>((resolve, reject) => {
+    const existingScript = document.querySelector<HTMLScriptElement>(`script[src="${TOSS_WIDGET_SCRIPT_URL}"]`);
+
+    if (existingScript) {
+      if (window.PaymentWidget) {
+        resolve();
+        return;
+      }
+      existingScript.addEventListener('load', () => resolve(), { once: true });
+      existingScript.addEventListener('error', () => reject(new Error('결제 위젯 스크립트를 불러오지 못했습니다.')), {
+        once: true,
+      });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = TOSS_WIDGET_SCRIPT_URL;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('결제 위젯 스크립트를 불러오지 못했습니다.'));
+    document.head.appendChild(script);
+  });
+};
+
+export const useTossPaymentWidget = ({ containerId, amount, enabled, customerKey = 'ANONYMOUS' }: InitArgs) => {
+  const widgetRef = useRef<TossPaymentWidgetInstance | null>(null);
+  const [isReady, setIsReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!enabled) {
+      widgetRef.current = null;
+      setIsReady(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    const init = async () => {
+      setIsReady(false);
+      setError(null);
+
+      const clientKey = import.meta.env.VITE_TOSS_CLIENT_KEY;
+      if (!clientKey) {
+        throw new Error('Toss 테스트 결제 키가 설정되지 않았습니다. VITE_TOSS_CLIENT_KEY를 확인해주세요.');
+      }
+
+      await loadScript();
+
+      if (!window.PaymentWidget) {
+        throw new Error('결제 위젯을 초기화하지 못했습니다.');
+      }
+
+      const container = document.getElementById(containerId);
+      if (!container) {
+        throw new Error('결제 위젯 컨테이너를 찾지 못했습니다.');
+      }
+
+      const widget = window.PaymentWidget(clientKey, customerKey);
+      widgetRef.current = widget;
+      container.innerHTML = '';
+      widget.renderPaymentMethods(`#${containerId}`, amount);
+
+      if (!cancelled) {
+        setIsReady(true);
+      }
+    };
+
+    init().catch((error) => {
+      if (cancelled) {
+        return;
+      }
+      setError(error instanceof Error ? error.message : '결제 위젯 준비에 실패했습니다.');
+      setIsReady(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [amount, containerId, customerKey, enabled]);
+
+  const requestPayment = async (args: RequestArgs) => {
+    if (!widgetRef.current) {
+      const err = new Error('결제 위젯이 아직 준비되지 않았습니다.');
+      setError(err.message);
+      throw err;
+    }
+
+    setError(null);
+    await widgetRef.current.requestPayment(args);
+  };
+
+  return {
+    requestPayment,
+    isReady,
+    error,
+  };
+};
