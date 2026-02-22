@@ -8,7 +8,7 @@ export default defineConfig({
       '/api': 'http://localhost:3001',
       '/auth': 'http://localhost:3001',
       '/health': 'http://localhost:3001',
-      '/payments': 'http://localhost:3001',
+      '^/payments/(prepare|confirm)$': 'http://localhost:3001',
       '/kuji': 'http://localhost:3001',
     },
   },

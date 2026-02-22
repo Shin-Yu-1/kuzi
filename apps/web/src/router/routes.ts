@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import LoginPage from '../page/LoginPage';
 import LotteryPage from '../page/LotteryPage';
 import MainPage from '../page/MainPage';
+import PaymentCheckoutPage from '../page/PaymentCheckoutPage';
 import PaymentFailPage from '../page/PaymentFailPage';
 import PaymentSuccessPage from '../page/PaymentSuccessPage';
 import ProductPage from '../page/ProductPage';
@@ -18,8 +19,9 @@ export type RoutePath =
   | '/winners'
   | '/lottery'
   | '/login'
-  | '/payment/success'
-  | '/payment/fail';
+  | '/payments/checkout'
+  | '/payments/success'
+  | '/payments/fail';
 
 const CORE_NAV_ITEMS: Array<{ label: string; path: RoutePath }> = [
   { label: '메인', path: '/' },
@@ -38,8 +40,9 @@ const VALID_PATHS = new Set<RoutePath>([
   '/profile/edit',
   '/winners',
   '/login',
-  '/payment/success',
-  '/payment/fail',
+  '/payments/checkout',
+  '/payments/success',
+  '/payments/fail',
 ]);
 
 export const getNavItems = (isLoggedIn: boolean): Array<{ label: string; path: RoutePath }> => {
@@ -62,6 +65,7 @@ export const ROUTE_COMPONENTS: Record<RoutePath, ComponentType> = {
   '/profile/edit': ProfileEditPage,
   '/winners': WinnersPage,
   '/login': LoginPage,
-  '/payment/success': PaymentSuccessPage,
-  '/payment/fail': PaymentFailPage,
+  '/payments/checkout': PaymentCheckoutPage,
+  '/payments/success': PaymentSuccessPage,
+  '/payments/fail': PaymentFailPage,
 };

@@ -2,15 +2,17 @@ import './LotterySection.css';
 
 import { useEffect, useMemo, useState } from 'react';
 
-import { buildPaymentRedirectUrls,KUJI_PRICE } from '../../api/payments';
+import { buildPaymentRedirectUrls, KUJI_PRICE } from '../../api/payments';
 import Button from '../../components/Button';
 import Container from '../../components/layout/Container';
 import Section from '../../components/layout/Section';
 import Modal from '../../components/Modal';
 import PaymentFailModal from '../../components/PaymentFailModal';
+import PurchaseSummaryCard from '../../components/PurchaseSummaryCard';
 import { useKujiGrant } from '../../hooks/useKujiGrant';
 import { usePaymentFailureModal } from '../../hooks/usePaymentFailureModal';
 import { usePaymentPrepare } from '../../hooks/usePaymentPrepare';
+import { useQuantityPricing } from '../../hooks/useQuantityPricing';
 import { useTossPaymentWidget } from '../../hooks/useTossPaymentWidget';
 import type { ApiResponse, LotteryResponse, OpenTicket, Prize, Ticket } from '../../types/types';
 import TicketCard from './components/TicketCard';
@@ -27,6 +29,7 @@ const LotterySection = () => {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [paymentNotice, setPaymentNotice] = useState('');
+  const quantityPricing = useQuantityPricing({ unitPrice: KUJI_PRICE, min: 1, max: 10, initialQty: 1 });
   const paymentPrepare = usePaymentPrepare();
   const kujiGrant = useKujiGrant();
   const paymentFailureModal = usePaymentFailureModal();
@@ -53,6 +56,10 @@ const LotterySection = () => {
   }, [tickets]);
 
   const remainingCount = tickets.length - openedCount;
+
+  const goCheckout = () => {
+    window.location.assign(`/payments/checkout?qty=${quantityPricing.qty}`);
+  };
 
   useEffect(() => {
     const flashMessage = consumePaymentFlash();
@@ -239,6 +246,18 @@ const LotterySection = () => {
               {paymentNotice}
             </p>
           ) : null}
+
+          <PurchaseSummaryCard
+            qty={quantityPricing.qty}
+            minQty={quantityPricing.min}
+            maxQty={quantityPricing.max}
+            unitPrice={quantityPricing.unitPrice}
+            totalPrice={quantityPricing.totalPrice}
+            formatPrice={quantityPricing.formatPrice}
+            onIncrement={quantityPricing.inc}
+            onDecrement={quantityPricing.dec}
+            onCheckout={goCheckout}
+          />
 
           {isLoading ? (
             <p className="lottery-status">상품을 준비하는 중입니다...</p>
