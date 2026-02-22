@@ -7,18 +7,68 @@ import ProfileEditPage from './page/ProfileEditPage';
 import SignUpPage from './page/SignUpPage';
 import { getNavItems, ROUTE_COMPONENTS } from './router/routes';
 import { useRouteState } from './router/useRouteState';
+import { authStorage, getMe, logout as logoutRequest } from './services/auth';
 
 export default function App() {
   const { currentPath, navigate } = useRouteState();
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => {
-    return localStorage.getItem('kuzi:isLoggedIn') === 'true';
-  });
+  const [isAuthReady, setIsAuthReady] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<string>('');
 
   useEffect(() => {
-    localStorage.setItem('kuzi:isLoggedIn', isLoggedIn ? 'true' : 'false');
-  }, [isLoggedIn]);
+    let cancelled = false;
+
+    const bootstrapAuth = async () => {
+      const token = authStorage.getToken();
+      if (!token) {
+        if (!cancelled) {
+          setIsLoggedIn(false);
+          setCurrentUserId('');
+          setIsAuthReady(true);
+        }
+        return;
+      }
+
+      try {
+        const me = await getMe(token);
+        if (cancelled) {
+          return;
+        }
+        setIsLoggedIn(true);
+        setCurrentUserId(me.userId);
+      } catch {
+        authStorage.clearToken();
+        if (cancelled) {
+          return;
+        }
+        setIsLoggedIn(false);
+        setCurrentUserId('');
+      } finally {
+        if (!cancelled) {
+          setIsAuthReady(true);
+        }
+      }
+    };
+
+    bootstrapAuth().catch(() => {
+      authStorage.clearToken();
+      if (!cancelled) {
+        setIsLoggedIn(false);
+        setCurrentUserId('');
+        setIsAuthReady(true);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
+    if (!isAuthReady) {
+      return;
+    }
+
     if (!isLoggedIn && (currentPath === '/profile/edit' || currentPath === '/lottery')) {
       navigate('/login');
     }
@@ -30,9 +80,26 @@ export default function App() {
     if (isLoggedIn && currentPath === '/login') {
       navigate('/profile/edit');
     }
-  }, [currentPath, isLoggedIn, navigate]);
+  }, [currentPath, isAuthReady, isLoggedIn, navigate]);
 
   const navItems = getNavItems(isLoggedIn);
+
+  const handleLogout = async () => {
+    const token = authStorage.getToken();
+
+    try {
+      if (token) {
+        await logoutRequest(token);
+      }
+    } catch {
+      // Clear local auth even if server logout fails.
+    } finally {
+      authStorage.clearToken();
+      setIsLoggedIn(false);
+      setCurrentUserId('');
+      navigate('/login');
+    }
+  };
 
   const CurrentPage = (() => {
     if (currentPath === '/') {
@@ -42,8 +109,9 @@ export default function App() {
     if (currentPath === '/login') {
       return (
         <LoginPage
-          onLoginSuccess={() => {
+          onLoginSuccess={(userId) => {
             setIsLoggedIn(true);
+            setCurrentUserId(userId);
             navigate('/');
           }}
         />
@@ -55,6 +123,7 @@ export default function App() {
         <SignUpPage
           onSignUpSuccess={() => {
             setIsLoggedIn(true);
+            setCurrentUserId('');
             navigate('/profile/edit');
           }}
         />
@@ -64,10 +133,8 @@ export default function App() {
     if (currentPath === '/profile/edit') {
       return (
         <ProfileEditPage
-          onLogout={() => {
-            setIsLoggedIn(false);
-            navigate('/login');
-          }}
+          userId={currentUserId}
+          onLogout={handleLogout}
         />
       );
     }
@@ -76,15 +143,16 @@ export default function App() {
     return <Component />;
   })();
 
+  if (!isAuthReady) {
+    return null;
+  }
+
   return (
     <MainLayout
       currentPath={currentPath}
       navItems={navItems}
       isLoggedIn={isLoggedIn}
-      onLogout={() => {
-        setIsLoggedIn(false);
-        navigate('/login');
-      }}
+      onLogout={handleLogout}
       onNavigate={navigate}
     >
       {CurrentPage}

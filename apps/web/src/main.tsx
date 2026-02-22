@@ -6,10 +6,12 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import App from './App';
-import { worker } from './mocks/browser';
 
 async function enableMocking() {
-  if (import.meta.env.DEV) {
+  const useMock = import.meta.env.VITE_USE_MSW === 'true';
+
+  if (import.meta.env.DEV && useMock) {
+    const { worker } = await import('./mocks/browser');
     await worker.start({
       onUnhandledRequest: 'bypass',
     });
