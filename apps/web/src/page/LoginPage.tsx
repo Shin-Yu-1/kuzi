@@ -21,7 +21,7 @@ const LoginPage = ({ onLoginSuccess }: LoginPageProps) => {
   return (
     <Section tight aria-label="로그인 페이지">
       <Container>
-        <section className="page">
+        <section className="page page--auth">
           <header className="page-head">
             <h1 className="page__title">로그인</h1>
             <p className="page__description">계정으로 로그인해 복권 개봉과 당첨내역을 확인하세요.</p>
