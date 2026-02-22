@@ -47,6 +47,36 @@ const loadScript = async () => {
   });
 };
 
+const waitForWidgetRender = async (container: HTMLElement, timeoutMs = 5000) => {
+  const hasRenderedChildren = () => container.childElementCount > 0;
+
+  if (hasRenderedChildren()) {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    return;
+  }
+
+  await new Promise<void>((resolve, reject) => {
+    const timeoutId = window.setTimeout(() => {
+      observer.disconnect();
+      reject(new Error('결제 UI 렌더링을 확인하지 못했습니다.'));
+    }, timeoutMs);
+
+    const observer = new MutationObserver(() => {
+      if (!hasRenderedChildren()) {
+        return;
+      }
+
+      observer.disconnect();
+      window.clearTimeout(timeoutId);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => resolve());
+      });
+    });
+
+    observer.observe(container, { childList: true, subtree: true });
+  });
+};
+
 export const useTossPaymentWidget = ({ containerId, amount, enabled, customerKey = 'ANONYMOUS' }: InitArgs) => {
   const widgetRef = useRef<TossPaymentWidgetInstance | null>(null);
   const [isReady, setIsReady] = useState(false);
@@ -85,6 +115,7 @@ export const useTossPaymentWidget = ({ containerId, amount, enabled, customerKey
       widgetRef.current = widget;
       container.innerHTML = '';
       widget.renderPaymentMethods(`#${containerId}`, amount);
+      await waitForWidgetRender(container);
 
       if (!cancelled) {
         setIsReady(true);
