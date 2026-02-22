@@ -46,6 +46,34 @@ after(async () => {
 });
 
 describe('auth APIs', () => {
+  it('signup success returns accessToken and allows me', async () => {
+    const signup = await requestJson('/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify({ userId: 'new-user', password: 'pass1234' }),
+    });
+
+    assert.equal(signup.response.status, 201);
+    assert.equal(typeof signup.data.accessToken, 'string');
+
+    const token = signup.data.accessToken as string;
+    const me = await requestJson('/auth/me', {
+      headers: { authorization: `Bearer ${token}` },
+    });
+
+    assert.equal(me.response.status, 200);
+    assert.deepEqual(me.data, { userId: 'new-user' });
+  });
+
+  it('signup duplicate user returns 409', async () => {
+    const { response, data } = await requestJson('/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify({ userId: 'demo', password: 'demo1234' }),
+    });
+
+    assert.equal(response.status, 409);
+    assert.equal(typeof data.message, 'string');
+  });
+
   it('login success returns accessToken', async () => {
     const { response, data } = await requestJson('/auth/login', {
       method: 'POST',

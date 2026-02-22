@@ -23,6 +23,26 @@ export class AuthService {
     return this.jwt.sign(user.userId);
   }
 
+  signup(userId: string, password: string): string {
+    const normalizedUserId = userId.trim();
+    const normalizedPassword = password.trim();
+
+    if (!normalizedUserId) {
+      throw new AuthError('아이디를 입력해주세요.', 400);
+    }
+
+    if (!normalizedPassword) {
+      throw new AuthError('비밀번호를 입력해주세요.', 400);
+    }
+
+    if (this.users.findByUserId(normalizedUserId)) {
+      throw new AuthError('이미 사용 중인 아이디입니다.', 409);
+    }
+
+    this.users.create({ userId: normalizedUserId, password: normalizedPassword });
+    return this.jwt.sign(normalizedUserId);
+  }
+
   verifyAccessToken(token: string): JwtPayload {
     let payload: JwtPayload;
     try {
