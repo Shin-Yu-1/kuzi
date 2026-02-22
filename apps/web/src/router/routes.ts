@@ -18,12 +18,11 @@ const CORE_NAV_ITEMS: Array<{ label: string; path: RoutePath }> = [
 ];
 
 const SIGN_UP_NAV_ITEM = { label: '회원가입', path: '/signup' } as const;
-const PROFILE_EDIT_NAV_ITEM = { label: '회원정보 수정', path: '/profile/edit' } as const;
 
 const VALID_PATHS = new Set<RoutePath>(['/', '/products', '/lottery', '/signup', '/profile/edit', '/winners', '/login']);
 
 export const getNavItems = (isLoggedIn: boolean): Array<{ label: string; path: RoutePath }> => {
-  return [...CORE_NAV_ITEMS, isLoggedIn ? PROFILE_EDIT_NAV_ITEM : SIGN_UP_NAV_ITEM];
+  return isLoggedIn ? [...CORE_NAV_ITEMS] : [...CORE_NAV_ITEMS, SIGN_UP_NAV_ITEM];
 };
 
 export const normalizePath = (path: string): RoutePath => {
