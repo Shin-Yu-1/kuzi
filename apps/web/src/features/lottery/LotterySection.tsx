@@ -2,7 +2,7 @@ import './LotterySection.css';
 
 import { useEffect, useMemo, useState } from 'react';
 
-import { buildPaymentRedirectUrls, KUJI_PRICE } from '../../api/payments';
+import { KUJI_PRICE } from '../../api/payments';
 import Button from '../../components/Button';
 import Container from '../../components/layout/Container';
 import Section from '../../components/layout/Section';
@@ -11,9 +11,7 @@ import PaymentFailModal from '../../components/PaymentFailModal';
 import PurchaseSummaryCard from '../../components/PurchaseSummaryCard';
 import { useKujiGrant } from '../../hooks/useKujiGrant';
 import { usePaymentFailureModal } from '../../hooks/usePaymentFailureModal';
-import { usePaymentPrepare } from '../../hooks/usePaymentPrepare';
 import { useQuantityPricing } from '../../hooks/useQuantityPricing';
-import { useTossPaymentWidget } from '../../hooks/useTossPaymentWidget';
 import type { ApiResponse, LotteryResponse, OpenTicket, Prize, Ticket } from '../../types/types';
 import TicketCard from './components/TicketCard';
 
@@ -27,10 +25,8 @@ const LotterySection = () => {
   const [pendingTicket, setPendingTicket] = useState<Ticket | null>(null);
   const [resultPrize, setResultPrize] = useState<Prize | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
-  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [paymentNotice, setPaymentNotice] = useState('');
   const quantityPricing = useQuantityPricing({ unitPrice: KUJI_PRICE, min: 1, max: 10, initialQty: 1 });
-  const paymentPrepare = usePaymentPrepare();
   const kujiGrant = useKujiGrant();
   const paymentFailureModal = usePaymentFailureModal();
   const {
@@ -38,6 +34,7 @@ const LotterySection = () => {
     consumeGrant,
     consumePaymentFlash,
     error: kujiGrantError,
+    grant,
   } = kujiGrant;
   const {
     isOpen: isPaymentFailureOpen,
@@ -45,12 +42,6 @@ const LotterySection = () => {
     openModal: openPaymentFailureModal,
     closeModal: closePaymentFailureModal,
   } = paymentFailureModal;
-  const tossWidget = useTossPaymentWidget({
-    containerId: 'kuzi-payment-widget',
-    amount: paymentPrepare.data?.amount ?? KUJI_PRICE,
-    enabled: isPaymentModalOpen && paymentPrepare.data !== null,
-  });
-
   const openedCount = useMemo(() => {
     return tickets.filter((ticket) => ticket.opened).length;
   }, [tickets]);
@@ -66,9 +57,9 @@ const LotterySection = () => {
     if (flashMessage) {
       setPaymentNotice(flashMessage);
     } else if (canPlay) {
-      setPaymentNotice('결제가 완료되었습니다. 쿠지를 1회 진행할 수 있습니다.');
+      setPaymentNotice(`결제가 완료되었습니다. 쿠지를 ${grant?.remainingCount ?? 1}회 진행할 수 있습니다.`);
     }
-  }, [canPlay, consumePaymentFlash]);
+  }, [canPlay, consumePaymentFlash, grant?.remainingCount]);
 
   useEffect(() => {
     const fetchTickets = async () => {
@@ -100,15 +91,6 @@ const LotterySection = () => {
       setIsLoading(false);
     });
   }, []);
-
-  useEffect(() => {
-    if (!tossWidget.error) {
-      return;
-    }
-
-    setIsPaymentModalOpen(false);
-    openPaymentFailureModal(tossWidget.error);
-  }, [openPaymentFailureModal, tossWidget.error]);
 
   const openTicket = async (ticket: Ticket) => {
     setErrorMessage('');
@@ -160,20 +142,9 @@ const LotterySection = () => {
     setPendingTicket(null);
   };
 
-  const beginPayment = async () => {
-    setPaymentNotice('');
-
-    try {
-      await paymentPrepare.prepare();
-      setIsPaymentModalOpen(true);
-    } catch (error) {
-      openPaymentFailureModal(error instanceof Error ? error.message : '결제 주문 준비에 실패했습니다.');
-    }
-  };
-
   const consumeGrantAndEnableScratch = async (ticketId: number) => {
     if (!canPlay) {
-      await beginPayment();
+      throw new Error('쿠지 이용 권한이 없습니다. 결제를 먼저 진행해주세요.');
       return;
     }
 
@@ -188,7 +159,7 @@ const LotterySection = () => {
   };
 
   const confirmScratch = () => {
-    if (!pendingTicket || paymentPrepare.isLoading) {
+    if (!pendingTicket || kujiGrant.isLoading) {
       return;
     }
 
@@ -197,31 +168,6 @@ const LotterySection = () => {
     consumeGrantAndEnableScratch(targetId).catch((error) => {
       openPaymentFailureModal(error instanceof Error ? error.message : '결제 처리 중 오류가 발생했습니다.');
     });
-  };
-
-  const requestTossPayment = async () => {
-    if (!paymentPrepare.data) {
-      openPaymentFailureModal('결제 주문 정보가 없습니다. 다시 시도해주세요.');
-      return;
-    }
-
-    const { successUrl, failUrl } = buildPaymentRedirectUrls();
-
-    try {
-      await tossWidget.requestPayment({
-        orderId: paymentPrepare.data.orderId,
-        orderName: paymentPrepare.data.orderName,
-        successUrl,
-        failUrl,
-        customerName: 'KUZI 사용자',
-      });
-    } catch (error) {
-      openPaymentFailureModal(error instanceof Error ? error.message : '결제 요청에 실패했습니다.');
-    }
-  };
-
-  const closePaymentModal = () => {
-    setIsPaymentModalOpen(false);
   };
 
   return (
@@ -286,32 +232,9 @@ const LotterySection = () => {
               <Button type="button" variant="secondary" onClick={closeConfirm}>
                 취소
               </Button>
-              <Button type="button" onClick={confirmScratch} disabled={paymentPrepare.isLoading}>
-                {paymentPrepare.isLoading ? '결제 준비 중...' : '스크래치 시작'}
+              <Button type="button" onClick={confirmScratch} disabled={kujiGrant.isLoading}>
+                {kujiGrant.isLoading ? '권한 확인 중...' : '스크래치 시작'}
               </Button>
-            </div>
-          </Modal>
-
-          <Modal title="테스트 결제" open={isPaymentModalOpen} onClose={closePaymentModal}>
-            <div className="payment-modal__content">
-              <p className="payment-modal__description">
-                쿠지를 진행하려면 테스트 결제를 완료해주세요. 결제 완료 후 쿠지를 1회 진행할 수 있습니다.
-              </p>
-              <div className="payment-modal__summary" aria-label="결제 정보">
-                <span>결제 금액</span>
-                <strong>
-                  {paymentPrepare.data ? `${new Intl.NumberFormat('ko-KR').format(paymentPrepare.data.amount)}원` : '-'}
-                </strong>
-              </div>
-              <div id="kuzi-payment-widget" className="payment-modal__widget" />
-              <div className="payment-modal__actions">
-                <Button type="button" variant="secondary" onClick={closePaymentModal}>
-                  닫기
-                </Button>
-                <Button type="button" onClick={requestTossPayment} disabled={!tossWidget.isReady}>
-                  {tossWidget.isReady ? '결제 진행' : '결제 위젯 준비 중...'}
-                </Button>
-              </div>
             </div>
           </Modal>
 
@@ -321,9 +244,7 @@ const LotterySection = () => {
             onClose={closePaymentFailureModal}
             onRetry={() => {
               closePaymentFailureModal();
-              beginPayment().catch(() => {
-                // Error state is handled inside beginPayment.
-              });
+              goCheckout();
             }}
           />
         </section>

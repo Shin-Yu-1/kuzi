@@ -19,14 +19,15 @@ const PaymentSuccessPage = () => {
   const qtyFromQuery = Number(params.get('qty') ?? '1');
   const checkoutQty = Number.isFinite(qtyFromQuery) && qtyFromQuery > 0 ? Math.floor(qtyFromQuery) : 1;
   const { confirmFromQuery, isLoading, isSuccess, result } = paymentConfirm;
-  const { setGrantToken, setPaymentFlash } = kujiGrant;
+  const { setGrant, setPaymentFlash } = kujiGrant;
   const { isOpen, message, openModal } = failureModal;
 
   useEffect(() => {
     confirmFromQuery(params)
       .then((result) => {
-        setGrantToken(result.kujiGrantToken);
-        setPaymentFlash('결제가 완료되었습니다. 쿠지를 1회 진행할 수 있습니다.');
+        const grantedQty = result.qty && result.qty > 0 ? Math.floor(result.qty) : checkoutQty;
+        setGrant({ kujiGrantToken: result.kujiGrantToken, remainingCount: grantedQty });
+        setPaymentFlash(`결제가 완료되었습니다. 쿠지를 ${grantedQty}회 진행할 수 있습니다.`);
       })
       .catch((error) => {
         openModal(error instanceof Error ? error.message : '결제 검증에 실패했습니다.');
@@ -34,7 +35,7 @@ const PaymentSuccessPage = () => {
       .catch(() => {
         // no-op
       });
-  }, [confirmFromQuery, openModal, params, setGrantToken, setPaymentFlash]);
+  }, [checkoutQty, confirmFromQuery, openModal, params, setGrant, setPaymentFlash]);
 
   const goLottery = () => {
     window.location.assign('/lottery');
@@ -55,7 +56,7 @@ const PaymentSuccessPage = () => {
             {isLoading ? <p>결제 검증 중입니다...</p> : null}
             {isSuccess ? (
               <>
-                <p>결제가 완료되었습니다. 쿠지를 1회 진행할 수 있습니다.</p>
+                <p>결제가 완료되었습니다. 쿠지를 {result?.qty ?? checkoutQty}회 진행할 수 있습니다.</p>
                 <p>
                   결제 금액: {new Intl.NumberFormat('ko-KR').format(result?.qty ? result.qty * KUJI_PRICE : checkoutQty * KUJI_PRICE)}
                   원
