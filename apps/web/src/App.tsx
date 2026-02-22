@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import MainLayout from './layout/MainLayout';
 import AuthGuard from './auth/AuthGuard';
+import MainLayout from './layout/MainLayout';
 import LoginPage from './page/LoginPage';
 import MainPage from './page/MainPage';
 import ProfileEditPage from './page/ProfileEditPage';
