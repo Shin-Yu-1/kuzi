@@ -65,6 +65,50 @@ pnpm run test:api
 pnpm --filter kuzi_api test
 ```
 
+## 테스트 결제 (Toss Payments 결제위젯)
+
+- 결제 금액은 서버에서 고정 `7,300원`으로 검증합니다.
+- 결제 성공 리다이렉트(`successUrl`) 이후에도 반드시 서버 `/payments/confirm` 검증이 성공해야 쿠지 1회 권한이 발급됩니다.
+- 프론트는 `/payments/prepare`로 서버가 만든 `orderId`를 받은 뒤 결제를 시작합니다.
+
+### 환경변수 (예시, `.env` 파일 생성하지 않음)
+
+프론트(Vite)는 `VITE_` 접두사가 필요합니다. 아래 예시는 셸에서 직접 export 하는 방식입니다.
+
+```bash
+# 공통/리다이렉트 URL
+export BASE_URL='http://localhost:5173'
+export SUCCESS_URL='http://localhost:5173/payments/success'
+export FAIL_URL='http://localhost:5173/payments/fail'
+
+# 프론트 (Vite)
+export VITE_TOSS_CLIENT_KEY='test_ck_xxxxxxxxxxxxxxxxx'
+export VITE_BASE_URL="$BASE_URL"
+export VITE_SUCCESS_URL="$SUCCESS_URL"
+export VITE_FAIL_URL="$FAIL_URL"
+
+# 백엔드
+export TOSS_SECRET_KEY='test_sk_xxxxxxxxxxxxxxxxx'
+```
+
+필수 목록(요구사항 기준):
+- `TOSS_CLIENT_KEY` (프론트에서는 `VITE_TOSS_CLIENT_KEY`로 주입)
+- `TOSS_SECRET_KEY`
+- `BASE_URL`
+- `SUCCESS_URL`
+- `FAIL_URL`
+
+### 실행 순서
+
+```bash
+pnpm run dev:api
+pnpm run dev:web
+```
+
+테스트 결제 참고:
+- Toss 테스트 키(`test_ck`, `test_sk`)를 사용하세요.
+- 테스트 환경에서 간편결제 지원 범위는 Toss 문서 정책을 따릅니다.
+
 ## 인증 API (신규 추가)
 
 MSW mock에는 인증 엔드포인트가 없어서, 아래 3개만 예외적으로 추가했습니다.
