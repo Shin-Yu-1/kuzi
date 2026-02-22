@@ -78,8 +78,8 @@ pnpm --filter kuzi_api test
 ```bash
 # 공통/리다이렉트 URL
 export BASE_URL='http://localhost:5173'
-export SUCCESS_URL='http://localhost:5173/payments/success'
-export FAIL_URL='http://localhost:5173/payments/fail'
+export SUCCESS_URL='http://localhost:5173/payment/success'
+export FAIL_URL='http://localhost:5173/payment/fail'
 
 # 프론트 (Vite)
 export VITE_TOSS_CLIENT_KEY='test_ck_xxxxxxxxxxxxxxxxx'
