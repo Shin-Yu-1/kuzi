@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 const TOSS_WIDGET_SCRIPT_URL = 'https://js.tosspayments.com/v1/payment-widget';
 
@@ -104,7 +104,7 @@ export const useTossPaymentWidget = ({ containerId, amount, enabled, customerKey
     };
   }, [amount, containerId, customerKey, enabled]);
 
-  const requestPayment = async (args: RequestArgs) => {
+  const requestPayment = useCallback(async (args: RequestArgs) => {
     if (!widgetRef.current) {
       const err = new Error('결제 위젯이 아직 준비되지 않았습니다.');
       setError(err.message);
@@ -113,7 +113,7 @@ export const useTossPaymentWidget = ({ containerId, amount, enabled, customerKey
 
     setError(null);
     await widgetRef.current.requestPayment(args);
-  };
+  }, []);
 
   return {
     requestPayment,

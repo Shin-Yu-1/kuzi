@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { consumeGrant } from '../api/kuji';
 
@@ -31,15 +31,11 @@ const paymentFlashStorage = {
 };
 
 export const useKujiGrant = () => {
-  const [grantToken, setGrantTokenState] = useState<string | null>(null);
+  const [grantToken, setGrantTokenState] = useState<string | null>(() => kujiGrantStorage.get());
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setGrantTokenState(kujiGrantStorage.get());
-  }, []);
-
-  const setGrantToken = (token: string | null) => {
+  const setGrantToken = useCallback((token: string | null) => {
     if (token) {
       kujiGrantStorage.set(token);
       setGrantTokenState(token);
@@ -48,9 +44,9 @@ export const useKujiGrant = () => {
 
     kujiGrantStorage.clear();
     setGrantTokenState(null);
-  };
+  }, []);
 
-  const consumeStoredGrant = async () => {
+  const consumeStoredGrant = useCallback(async () => {
     const token = kujiGrantStorage.get();
     if (!token) {
       const err = new Error('유효한 쿠지 이용 권한이 없습니다.');
@@ -75,15 +71,15 @@ export const useKujiGrant = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
-  const setPaymentFlash = (message: string) => {
+  const setPaymentFlash = useCallback((message: string) => {
     paymentFlashStorage.set(message);
-  };
+  }, []);
 
-  const consumePaymentFlash = () => {
+  const consumePaymentFlash = useCallback(() => {
     return paymentFlashStorage.consume();
-  };
+  }, []);
 
   return {
     grantToken,

@@ -44,3 +44,11 @@ export const confirmPayment = async (input: ConfirmPaymentRequest): Promise<Conf
 
   return payload;
 };
+
+export const buildPaymentRedirectUrls = () => {
+  const baseUrl = import.meta.env.VITE_BASE_URL || window.location.origin;
+  const successUrl = import.meta.env.VITE_SUCCESS_URL || `${baseUrl}/payment/success`;
+  const failUrl = import.meta.env.VITE_FAIL_URL || `${baseUrl}/payment/fail`;
+
+  return { baseUrl, successUrl, failUrl };
+};

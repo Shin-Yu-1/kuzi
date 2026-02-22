@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
-import { confirmPayment, KUJI_PRICE, type ConfirmPaymentSuccess } from '../api/payments';
+import { confirmPayment, type ConfirmPaymentSuccess,KUJI_PRICE } from '../api/payments';
 
 type ConfirmInput = {
   paymentKey: string;
@@ -29,7 +29,7 @@ export const usePaymentConfirm = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const confirm = async (paramsOrInput: URLSearchParams | ConfirmInput) => {
+  const confirm = useCallback(async (paramsOrInput: URLSearchParams | ConfirmInput) => {
     setIsLoading(true);
     setError(null);
     setResult(null);
@@ -46,7 +46,7 @@ export const usePaymentConfirm = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   return {
     confirm,

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { preparePayment, type PreparePaymentResponse } from '../api/payments';
 
@@ -7,7 +7,7 @@ export const usePaymentPrepare = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const prepare = async () => {
+  const prepare = useCallback(async () => {
     setIsLoading(true);
     setError(null);
 
@@ -22,7 +22,7 @@ export const usePaymentPrepare = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   return {
     prepare,

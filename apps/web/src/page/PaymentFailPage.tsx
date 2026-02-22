@@ -1,16 +1,22 @@
 import './Page.css';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
-import Button from '../components/Button';
 import Container from '../components/layout/Container';
 import Section from '../components/layout/Section';
-import Modal from '../components/Modal';
+import PaymentFailModal from '../components/PaymentFailModal';
+import { usePaymentFailureModal } from '../hooks/usePaymentFailureModal';
 
 const PaymentFailPage = () => {
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
+  const failureModal = usePaymentFailureModal();
+  const { isOpen, openModal, message: modalMessage } = failureModal;
   const message = params.get('message') || '결제 처리 중 오류가 발생했습니다.';
   const code = params.get('code');
+
+  useEffect(() => {
+    openModal(message);
+  }, [message, openModal]);
 
   const goLottery = () => {
     window.location.assign('/lottery');
@@ -27,18 +33,14 @@ const PaymentFailPage = () => {
         </section>
       </Container>
 
-      <Modal title="결제에 실패했습니다" open onClose={goLottery}>
-        <p>{message}</p>
-        {code ? <p className="page__description">오류 코드: {code}</p> : null}
-        <div className="action-row">
-          <Button type="button" variant="secondary" onClick={goLottery}>
-            돌아가기
-          </Button>
-          <Button type="button" onClick={goLottery}>
-            결제 다시 시도
-          </Button>
-        </div>
-      </Modal>
+      <PaymentFailModal
+        open={isOpen}
+        message={modalMessage || message}
+        code={code}
+        onClose={goLottery}
+        onRetry={goLottery}
+        secondaryLabel="돌아가기"
+      />
     </Section>
   );
 };
