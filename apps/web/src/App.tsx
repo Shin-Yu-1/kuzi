@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import MainLayout from './layout/MainLayout';
+import AuthGuard from './auth/AuthGuard';
 import LoginPage from './page/LoginPage';
 import MainPage from './page/MainPage';
 import ProfileEditPage from './page/ProfileEditPage';
@@ -148,18 +149,21 @@ export default function App() {
   })();
 
   if (!isAuthReady) {
-    return null;
+    return <AuthGuard />;
   }
 
   return (
-    <MainLayout
-      currentPath={currentPath}
-      navItems={navItems}
-      isLoggedIn={isLoggedIn}
-      onLogout={handleLogout}
-      onNavigate={navigate}
-    >
-      {CurrentPage}
-    </MainLayout>
+    <>
+      <AuthGuard />
+      <MainLayout
+        currentPath={currentPath}
+        navItems={navItems}
+        isLoggedIn={isLoggedIn}
+        onLogout={handleLogout}
+        onNavigate={navigate}
+      >
+        {CurrentPage}
+      </MainLayout>
+    </>
   );
 }
