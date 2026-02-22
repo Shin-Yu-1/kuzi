@@ -10,7 +10,7 @@ import Modal from '../../components/Modal';
 import PaymentFailModal from '../../components/PaymentFailModal';
 import PurchaseSummaryCard from '../../components/PurchaseSummaryCard';
 import { useKujiGrant } from '../../hooks/useKujiGrant';
-import { usePaymentFailureModal } from '../../hooks/usePaymentFailureModal';
+import { useModalState } from '../../hooks/useModalState';
 import { useQuantityPricing } from '../../hooks/useQuantityPricing';
 import type { ApiResponse, LotteryResponse, OpenTicket, Prize, Ticket } from '../../types/types';
 import TicketCard from './components/TicketCard';
@@ -28,7 +28,7 @@ const LotterySection = () => {
   const [paymentNotice, setPaymentNotice] = useState('');
   const quantityPricing = useQuantityPricing({ unitPrice: KUJI_PRICE, min: 1, max: 10, initialQty: 1 });
   const kujiGrant = useKujiGrant();
-  const paymentFailureModal = usePaymentFailureModal();
+  const paymentFailureModal = useModalState();
   const {
     canPlay,
     consumeGrant,
@@ -39,8 +39,8 @@ const LotterySection = () => {
   const {
     isOpen: isPaymentFailureOpen,
     message: paymentFailureMessage,
-    openModal: openPaymentFailureModal,
-    closeModal: closePaymentFailureModal,
+    open: openPaymentFailureModal,
+    close: closePaymentFailureModal,
   } = paymentFailureModal;
   const openedCount = useMemo(() => {
     return tickets.filter((ticket) => ticket.opened).length;
@@ -246,6 +246,7 @@ const LotterySection = () => {
               closePaymentFailureModal();
               goCheckout();
             }}
+            retryLabel="체크아웃으로 이동"
           />
         </section>
       </Container>

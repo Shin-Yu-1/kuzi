@@ -8,19 +8,19 @@ import Container from '../components/layout/Container';
 import Section from '../components/layout/Section';
 import PaymentFailModal from '../components/PaymentFailModal';
 import { useKujiGrant } from '../hooks/useKujiGrant';
+import { useModalState } from '../hooks/useModalState';
 import { usePaymentConfirm } from '../hooks/usePaymentConfirm';
-import { usePaymentFailureModal } from '../hooks/usePaymentFailureModal';
 
 const PaymentSuccessPage = () => {
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const paymentConfirm = usePaymentConfirm();
   const kujiGrant = useKujiGrant();
-  const failureModal = usePaymentFailureModal();
+  const failureModal = useModalState();
   const qtyFromQuery = Number(params.get('qty') ?? '1');
   const checkoutQty = Number.isFinite(qtyFromQuery) && qtyFromQuery > 0 ? Math.floor(qtyFromQuery) : 1;
   const { confirmFromQuery, isLoading, isSuccess, result } = paymentConfirm;
   const { setGrant, setPaymentFlash } = kujiGrant;
-  const { isOpen, message, openModal } = failureModal;
+  const { isOpen, message, open: openModal } = failureModal;
 
   useEffect(() => {
     confirmFromQuery(params)
@@ -78,6 +78,7 @@ const PaymentSuccessPage = () => {
           window.location.assign(`/payments/checkout?qty=${checkoutQty}`);
         }}
         secondaryLabel="복권 페이지로 이동"
+        retryLabel="체크아웃으로 이동"
       />
     </Section>
   );
