@@ -5,12 +5,12 @@
   "packageManager": "pnpm@10.17.1",
   "scripts": {
     "dev:web": "pnpm --filter @kuzi/web dev",
-    "dev:api": "pnpm --filter @kuzi/api dev",
-    "dev": "pnpm --parallel --filter @kuzi/web --filter @kuzi/api dev",
+    "dev:api": "pnpm --filter kuzi_api dev",
+    "dev": "pnpm --parallel --filter @kuzi/web --filter kuzi_api dev",
     "build:web": "pnpm --filter @kuzi/web build",
-    "build:api": "pnpm --filter @kuzi/api build",
+    "build:api": "pnpm --filter kuzi_api build",
     "build": "pnpm build:web && pnpm build:api",
     "lint:web": "pnpm --filter @kuzi/web lint",
-    "test:api": "pnpm --filter @kuzi/api test"
+    "test:api": "pnpm --filter kuzi_api test"
   }
 }

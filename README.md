@@ -38,7 +38,7 @@ pnpm --filter @kuzi/web dev
 ```bash
 pnpm run dev:api
 # 또는
-pnpm --filter @kuzi/api dev
+pnpm --filter kuzi_api dev
 ```
 
 - 기본 URL: `http://localhost:3001`
@@ -62,7 +62,7 @@ pnpm run build
 ```bash
 pnpm run test:api
 # 또는
-pnpm --filter @kuzi/api test
+pnpm --filter kuzi_api test
 ```
 
 ## 인증 API (신규 추가)
