@@ -96,6 +96,9 @@ const LotterySection = () => {
     setOpeningTicketId(ticket.id);
 
     try {
+      await consumeGrant();
+      setPaymentNotice('');
+
       const response = await fetch(`/api/lotteries/${ticket.id}/open`, {
         method: 'POST',
       });
@@ -124,6 +127,9 @@ const LotterySection = () => {
       }, OPEN_ANIMATION_MS);
     } catch (error) {
       if (error instanceof Error) {
+        if (!ticket.opened) {
+          openPaymentFailureModal(error.message || '쿠지 이용 권한 확인에 실패했습니다.');
+        }
         setErrorMessage(error.message);
       } else {
         setErrorMessage('복권 개봉 중 오류가 발생했습니다.');
@@ -141,24 +147,6 @@ const LotterySection = () => {
     setPendingTicket(null);
   };
 
-  const consumeGrantAndEnableScratch = async (ticketId: number) => {
-    if (!canPlay) {
-      throw new Error('쿠지 이용 권한이 없습니다. 결제를 먼저 진행해주세요.');
-      return;
-    }
-
-    try {
-      await consumeGrant();
-      setPaymentNotice('');
-      setScratchEnabledTicketId(ticketId);
-    } catch (error) {
-      setPaymentNotice('');
-      openPaymentFailureModal(
-        error instanceof Error ? error.message : '쿠지 이용 권한 확인에 실패했습니다.',
-      );
-    }
-  };
-
   const confirmScratch = () => {
     if (!pendingTicket || kujiGrant.isLoading) {
       return;
@@ -166,11 +154,7 @@ const LotterySection = () => {
 
     const targetId = pendingTicket.id;
     setPendingTicket(null);
-    consumeGrantAndEnableScratch(targetId).catch((error) => {
-      openPaymentFailureModal(
-        error instanceof Error ? error.message : '결제 처리 중 오류가 발생했습니다.',
-      );
-    });
+    setScratchEnabledTicketId(targetId);
   };
 
   return (
