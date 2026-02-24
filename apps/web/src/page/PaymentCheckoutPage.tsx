@@ -24,7 +24,12 @@ const PaymentCheckoutPage = () => {
   const checkout = usePaymentCheckout();
   const failModal = useModalState();
   const { prepare, data, isLoading, error: checkoutError } = checkout;
-  const { open: openFailModal, close: closeFailModal, isOpen: isFailOpen, message: failMessage } = failModal;
+  const {
+    open: openFailModal,
+    close: closeFailModal,
+    isOpen: isFailOpen,
+    message: failMessage,
+  } = failModal;
   const tossPayment = useTossPaymentRequest({
     containerId: 'checkout-payment-widget',
     amount: data?.amount ?? checkoutQty.totalPrice,
@@ -71,7 +76,9 @@ const PaymentCheckoutPage = () => {
         <section className="page">
           <header className="page-head">
             <h1 className="page__title">결제 진행</h1>
-            <p className="page__description">선택한 수량과 금액을 확인한 뒤 테스트 결제를 진행하세요.</p>
+            <p className="page__description">
+              선택한 수량과 금액을 확인한 뒤 테스트 결제를 진행하세요.
+            </p>
           </header>
 
           <section className="panel" aria-label="결제 정보">
@@ -79,7 +86,12 @@ const PaymentCheckoutPage = () => {
               <div className="purchase-summary__row">
                 <span>수량</span>
                 <div className="action-row">
-                  <Button type="button" variant="secondary" onClick={checkoutQty.dec} disabled={checkoutQty.qty <= checkoutQty.min}>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={checkoutQty.dec}
+                    disabled={checkoutQty.qty <= checkoutQty.min}
+                  >
                     -
                   </Button>
                   <Button
@@ -92,35 +104,46 @@ const PaymentCheckoutPage = () => {
                   >
                     {checkoutQty.qty}개
                   </Button>
-                  <Button type="button" variant="secondary" onClick={checkoutQty.inc} disabled={checkoutQty.qty >= checkoutQty.max}>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={checkoutQty.inc}
+                    disabled={checkoutQty.qty >= checkoutQty.max}
+                  >
                     +
                   </Button>
                 </div>
               </div>
               <div className="purchase-summary__row">
-                <span>단가</span>
-                <span>{checkoutQty.formatPrice(KUJI_PRICE)}원</span>
-              </div>
-              <div className="purchase-summary__row">
-                <span>총액(표시)</span>
+                <span>총 금액</span>
                 <strong>{checkoutQty.formatPrice(checkoutQty.totalPrice)}원</strong>
-              </div>
-              <div className="purchase-summary__row">
-                <span>결제 주문 금액(서버 응답)</span>
-                <strong>{data ? `${checkoutQty.formatPrice(data.amount)}원` : '-'}</strong>
               </div>
             </div>
           </section>
 
           <section className="panel form-grid">
             <p className="page__description">
-              {isLoading ? '결제 주문을 준비하는 중입니다...' : '결제 수단을 선택하고 결제를 진행하세요.'}
+              {isLoading
+                ? '결제 주문을 준비하는 중입니다...'
+                : '결제 수단을 선택하고 결제를 진행하세요.'}
             </p>
             <div id="checkout-payment-widget" className="checkout-widget" />
-            <Button type="button" onClick={requestPayment} disabled={!tossPayment.isReady || isLoading || tossPayment.isRequesting}>
-              {tossPayment.isRequesting ? '결제 요청 중...' : tossPayment.isReady ? '결제 진행' : '결제 위젯 준비 중...'}
+            <Button
+              type="button"
+              onClick={requestPayment}
+              disabled={!tossPayment.isReady || isLoading || tossPayment.isRequesting}
+            >
+              {tossPayment.isRequesting
+                ? '결제 요청 중...'
+                : tossPayment.isReady
+                  ? '결제 진행'
+                  : '결제 위젯 준비 중...'}
             </Button>
-            <Button type="button" variant="secondary" onClick={() => window.location.assign('/lottery')}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => window.location.assign('/lottery')}
+            >
               오늘의 복권으로 돌아가기
             </Button>
           </section>
