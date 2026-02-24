@@ -110,6 +110,15 @@ const TicketCard = ({
     ctx.fill();
   };
 
+  const triggerOpen = () => {
+    if (!hasFetched.current) {
+      hasFetched.current = true;
+      void onOpen(ticket).catch(() => {
+        hasFetched.current = false;
+      });
+    }
+  };
+
   const checkReveal = () => {
     if (hasTriggered.current) {
       return;
@@ -138,6 +147,7 @@ const TicketCard = ({
 
     if (ratio >= REVEAL_THRESHOLD) {
       hasTriggered.current = true;
+      triggerOpen();
       canvas.classList.add('ticket__scratch--revealing');
       canvas.addEventListener(
         'animationend',
@@ -159,15 +169,6 @@ const TicketCard = ({
       return;
     }
 
-    const triggerFetch = () => {
-      if (!hasFetched.current) {
-        hasFetched.current = true;
-        void onOpen(ticket).catch(() => {
-          hasFetched.current = false;
-        });
-      }
-    };
-
     const onMouseDown = (e: MouseEvent) => {
       if (!canScratch) {
         onRequestScratch(ticket);
@@ -175,7 +176,6 @@ const TicketCard = ({
       }
 
       isScratching.current = true;
-      triggerFetch();
       const pos = getPos(e, canvas);
       scratchAt(pos.x, pos.y);
       checkReveal();
@@ -203,7 +203,6 @@ const TicketCard = ({
       }
 
       isScratching.current = true;
-      triggerFetch();
       const pos = getPos(e, canvas);
       scratchAt(pos.x, pos.y);
       checkReveal();
