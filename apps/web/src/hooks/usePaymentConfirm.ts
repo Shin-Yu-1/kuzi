@@ -8,6 +8,11 @@ type ConfirmInput = {
   amount: number;
 };
 
+const confirmInFlight = new Map<string, Promise<ConfirmPaymentSuccess>>();
+const confirmCompleted = new Map<string, ConfirmPaymentSuccess>();
+
+const buildConfirmKey = ({ paymentKey, orderId, amount }: ConfirmInput) => `${paymentKey}:${orderId}:${amount}`;
+
 const parseConfirmInput = (params: URLSearchParams): ConfirmInput => {
   const paymentKey = params.get('paymentKey') ?? '';
   const orderId = params.get('orderId') ?? '';
@@ -38,11 +43,38 @@ export const usePaymentConfirm = () => {
   const confirm = useCallback(async (paramsOrInput: URLSearchParams | ConfirmInput) => {
     setIsLoading(true);
     setError(null);
-    setResult(null);
 
     try {
       const input = paramsOrInput instanceof URLSearchParams ? parseConfirmInput(paramsOrInput) : paramsOrInput;
-      const confirmed = await confirmPayment(input);
+      const requestKey = buildConfirmKey(input);
+
+      const cached = confirmCompleted.get(requestKey);
+      if (cached) {
+        setResult(cached);
+        return cached;
+      }
+
+      const existingPromise = confirmInFlight.get(requestKey);
+      if (existingPromise) {
+        const confirmed = await existingPromise;
+        setResult(confirmed);
+        return confirmed;
+      }
+
+      setResult(null);
+
+      const confirmPromise = confirmPayment(input)
+        .then((confirmed) => {
+          confirmCompleted.set(requestKey, confirmed);
+          return confirmed;
+        })
+        .finally(() => {
+          confirmInFlight.delete(requestKey);
+        });
+
+      confirmInFlight.set(requestKey, confirmPromise);
+
+      const confirmed = await confirmPromise;
       setResult(confirmed);
       return confirmed;
     } catch (error) {

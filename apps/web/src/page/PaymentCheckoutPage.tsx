@@ -117,8 +117,8 @@ const PaymentCheckoutPage = () => {
               {isLoading ? '결제 주문을 준비하는 중입니다...' : '결제 수단을 선택하고 결제를 진행하세요.'}
             </p>
             <div id="checkout-payment-widget" className="checkout-widget" />
-            <Button type="button" onClick={requestPayment} disabled={!tossPayment.isReady || isLoading}>
-              {tossPayment.isReady ? '결제 진행' : '결제 위젯 준비 중...'}
+            <Button type="button" onClick={requestPayment} disabled={!tossPayment.isReady || isLoading || tossPayment.isRequesting}>
+              {tossPayment.isRequesting ? '결제 요청 중...' : tossPayment.isReady ? '결제 진행' : '결제 위젯 준비 중...'}
             </Button>
             <Button type="button" variant="secondary" onClick={() => window.location.assign('/lottery')}>
               오늘의 복권으로 돌아가기
