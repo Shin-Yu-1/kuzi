@@ -2,10 +2,13 @@ import { randomUUID } from 'node:crypto';
 
 export const KUJI_PAYMENT_AMOUNT = 7300;
 export const KUJI_ORDER_NAME = 'KUZI 쿠지 1회권';
+export const KUJI_MIN_QTY = 1;
+export const KUJI_MAX_QTY = 10;
 
 type OrderStatus = 'ready' | 'confirmed' | 'failed';
 
 export type PaymentOrder = {
+  qty: number;
   amount: number;
   status: OrderStatus;
   createdAt: number;
@@ -18,7 +21,7 @@ export type ConfirmedPayment = {
 
 export type KujiGrant = {
   orderId: string;
-  remaining: 1 | 0;
+  remaining: number;
   expiresAt: number;
 };
 
@@ -36,22 +39,26 @@ export class PaymentStore {
 
   constructor(private readonly now: () => number = () => Date.now()) {}
 
-  createOrder() {
+  createOrder(qty: number) {
     this.cleanup();
 
     const orderId = `kuji_${randomUUID()}`;
     const createdAt = this.now();
+    const normalizedQty = Math.max(KUJI_MIN_QTY, Math.min(KUJI_MAX_QTY, Math.floor(qty)));
+    const totalAmount = normalizedQty * KUJI_PAYMENT_AMOUNT;
 
     this.orders.set(orderId, {
-      amount: KUJI_PAYMENT_AMOUNT,
+      qty: normalizedQty,
+      amount: totalAmount,
       status: 'ready',
       createdAt,
     });
 
     return {
       orderId,
-      amount: KUJI_PAYMENT_AMOUNT,
-      orderName: KUJI_ORDER_NAME,
+      amount: totalAmount,
+      orderName: normalizedQty > 1 ? `KUZI 쿠지 ${normalizedQty}회권` : KUJI_ORDER_NAME,
+      qty: normalizedQty,
     };
   }
 
@@ -75,7 +82,7 @@ export class PaymentStore {
     this.orders.set(orderId, { ...order, status: 'failed' });
   }
 
-  markOrderConfirmed(orderId: string, paymentKey: string): string {
+  markOrderConfirmed(orderId: string, paymentKey: string): { kujiGrantToken: string; qty: number } {
     this.cleanup();
     const order = this.orders.get(orderId);
     if (!order) {
@@ -89,11 +96,11 @@ export class PaymentStore {
     const kujiGrantToken = `kg_${randomUUID()}`;
     this.grants.set(kujiGrantToken, {
       orderId,
-      remaining: 1,
+      remaining: order.qty,
       expiresAt: now + GRANT_TTL_MS,
     });
 
-    return kujiGrantToken;
+    return { kujiGrantToken, qty: order.qty };
   }
 
   consumeGrant(kujiGrantToken: string): { ok: true } | { ok: false; message: string } {
@@ -113,7 +120,7 @@ export class PaymentStore {
       return { ok: false, message: '이미 사용된 쿠지 이용 권한입니다.' };
     }
 
-    this.grants.set(kujiGrantToken, { ...grant, remaining: 0 });
+    this.grants.set(kujiGrantToken, { ...grant, remaining: grant.remaining - 1 });
     return { ok: true };
   }
 
