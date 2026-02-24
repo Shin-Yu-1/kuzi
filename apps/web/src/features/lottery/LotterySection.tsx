@@ -26,16 +26,15 @@ const LotterySection = () => {
   const [resultPrize, setResultPrize] = useState<Prize | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [paymentNotice, setPaymentNotice] = useState('');
-  const quantityPricing = useQuantityPricing({ unitPrice: KUJI_PRICE, min: 1, max: 10, initialQty: 1 });
+  const quantityPricing = useQuantityPricing({
+    unitPrice: KUJI_PRICE,
+    min: 1,
+    max: 10,
+    initialQty: 1,
+  });
   const kujiGrant = useKujiGrant();
   const paymentFailureModal = useModalState();
-  const {
-    canPlay,
-    consumeGrant,
-    consumePaymentFlash,
-    error: kujiGrantError,
-    grant,
-  } = kujiGrant;
+  const { canPlay, consumeGrant, consumePaymentFlash, error: kujiGrantError, grant } = kujiGrant;
   const {
     isOpen: isPaymentFailureOpen,
     message: paymentFailureMessage,
@@ -57,7 +56,7 @@ const LotterySection = () => {
     if (flashMessage) {
       setPaymentNotice(flashMessage);
     } else if (canPlay) {
-      setPaymentNotice(`결제가 완료되었습니다. 쿠지를 ${grant?.remainingCount ?? 1}회 진행할 수 있습니다.`);
+      setPaymentNotice(`쿠지를 ${grant?.remainingCount ?? 1}회 진행할 수 있습니다.`);
     }
   }, [canPlay, consumePaymentFlash, grant?.remainingCount]);
 
@@ -154,7 +153,9 @@ const LotterySection = () => {
       setScratchEnabledTicketId(ticketId);
     } catch (error) {
       setPaymentNotice('');
-      openPaymentFailureModal(error instanceof Error ? error.message : '쿠지 이용 권한 확인에 실패했습니다.');
+      openPaymentFailureModal(
+        error instanceof Error ? error.message : '쿠지 이용 권한 확인에 실패했습니다.',
+      );
     }
   };
 
@@ -166,7 +167,9 @@ const LotterySection = () => {
     const targetId = pendingTicket.id;
     setPendingTicket(null);
     consumeGrantAndEnableScratch(targetId).catch((error) => {
-      openPaymentFailureModal(error instanceof Error ? error.message : '결제 처리 중 오류가 발생했습니다.');
+      openPaymentFailureModal(
+        error instanceof Error ? error.message : '결제 처리 중 오류가 발생했습니다.',
+      );
     });
   };
 
@@ -177,7 +180,8 @@ const LotterySection = () => {
           <header className="lottery-head">
             <h1 className="lottery-title">복권 뽑기</h1>
             <p className="lottery-description">
-              총 <strong>{tickets.length}</strong>장 중 <strong>{remainingCount}</strong>장이 남아있습니다.
+              총 <strong>{tickets.length}</strong>장 중 <strong>{remainingCount}</strong>장이
+              남아있습니다.
             </p>
           </header>
 
