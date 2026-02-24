@@ -81,19 +81,21 @@ export BASE_URL='http://localhost:5173'
 export SUCCESS_URL='http://localhost:5173/payment/success'
 export FAIL_URL='http://localhost:5173/payment/fail'
 
-# 프론트 (Vite)
-export VITE_TOSS_CLIENT_KEY='test_ck_xxxxxxxxxxxxxxxxx'
+# 프론트 (Vite, 결제위젯 키)
+export VITE_TOSS_WIDGET_CLIENT_KEY='test_gck_xxxxxxxxxxxxxxxxx'
+# (레거시 호환) export VITE_TOSS_CLIENT_KEY='test_ck_xxxxxxxxxxxxxxxxx'
 export VITE_BASE_URL="$BASE_URL"
 export VITE_SUCCESS_URL="$SUCCESS_URL"
 export VITE_FAIL_URL="$FAIL_URL"
 
-# 백엔드
-export TOSS_SECRET_KEY='test_sk_xxxxxxxxxxxxxxxxx'
+# 백엔드 (결제위젯 시크릿 키)
+export TOSS_WIDGET_SECRET_KEY='test_gsk_xxxxxxxxxxxxxxxxx'
+# (레거시 호환) export TOSS_SECRET_KEY='test_sk_xxxxxxxxxxxxxxxxx'
 ```
 
 필수 목록(요구사항 기준):
-- `TOSS_CLIENT_KEY` (프론트에서는 `VITE_TOSS_CLIENT_KEY`로 주입)
-- `TOSS_SECRET_KEY`
+- `TOSS_CLIENT_KEY` (프론트에서는 `VITE_TOSS_WIDGET_CLIENT_KEY` 또는 `VITE_TOSS_CLIENT_KEY`로 주입)
+- `TOSS_SECRET_KEY` (`TOSS_WIDGET_SECRET_KEY` 권장, `TOSS_SECRET_KEY` 레거시 지원)
 - `BASE_URL`
 - `SUCCESS_URL`
 - `FAIL_URL`
@@ -106,7 +108,7 @@ pnpm run dev:web
 ```
 
 테스트 결제 참고:
-- Toss 테스트 키(`test_ck`, `test_sk`)를 사용하세요.
+- 최신 결제위젯 테스트 키는 `test_gck`, `test_gsk` 형식을 사용하세요. (레거시 `test_ck`, `test_sk`도 코드에서 호환)
 - 테스트 환경에서 간편결제 지원 범위는 Toss 문서 정책을 따릅니다.
 
 ## 인증 API (신규 추가)

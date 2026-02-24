@@ -2,6 +2,21 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const TOSS_WIDGET_SCRIPT_URL = 'https://js.tosspayments.com/v1/payment-widget';
 
+const normalizeEnvValue = (value?: string) => {
+  const trimmed = value?.trim() ?? '';
+  if (!trimmed) {
+    return '';
+  }
+
+  const wrappedInQuotes =
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'"));
+
+  return wrappedInQuotes ? trimmed.slice(1, -1).trim() : trimmed;
+};
+
+const isClientKeyPrefix = (value: string) => /^(test|live)_(gck|ck)_/.test(value);
+const isSecretKeyPrefix = (value: string) => /^(test|live)_(gsk|sk)_/.test(value);
+
 type InitArgs = {
   containerId: string;
   amount: number;
@@ -95,9 +110,17 @@ export const useTossPaymentWidget = ({ containerId, amount, enabled, customerKey
       setIsReady(false);
       setError(null);
 
-      const clientKey = import.meta.env.VITE_TOSS_CLIENT_KEY;
+      const clientKey = normalizeEnvValue(import.meta.env.VITE_TOSS_WIDGET_CLIENT_KEY ?? import.meta.env.VITE_TOSS_CLIENT_KEY);
       if (!clientKey) {
-        throw new Error('Toss 테스트 결제 키가 설정되지 않았습니다. VITE_TOSS_CLIENT_KEY를 확인해주세요.');
+        throw new Error(
+          'Toss 결제위젯 클라이언트 키가 설정되지 않았습니다. VITE_TOSS_WIDGET_CLIENT_KEY(권장) 또는 VITE_TOSS_CLIENT_KEY를 확인해주세요.',
+        );
+      }
+
+      if (isSecretKeyPrefix(clientKey) || !isClientKeyPrefix(clientKey)) {
+        throw new Error(
+          'Toss 클라이언트 키 형식이 올바르지 않습니다. 결제위젯 테스트용은 test_gck_... (구버전 test_ck_...) 키를 사용해주세요.',
+        );
       }
 
       await loadScript();

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 
 import { KUJI_PAYMENT_AMOUNT, type PaymentStore } from '../services/paymentStore.js';
-import type { PaymentGateway } from '../services/tossPaymentGateway.js';
+import { TossPaymentGatewayError, type PaymentGateway } from '../services/tossPaymentGateway.js';
 
 type ConfirmRequestBody = Partial<{
   paymentKey: string;
@@ -67,7 +67,8 @@ export const createPaymentsRouter = (paymentStore: PaymentStore, paymentGateway:
     } catch (error) {
       paymentStore.markOrderFailed(orderId);
       const message = error instanceof Error ? error.message : '결제 승인 검증 중 오류가 발생했습니다.';
-      return res.status(400).json({ ok: false, message });
+      const code = error instanceof TossPaymentGatewayError ? error.code : undefined;
+      return res.status(400).json({ ok: false, message, ...(code ? { code } : {}) });
     }
   });
 
