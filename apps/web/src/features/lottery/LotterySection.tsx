@@ -13,17 +13,15 @@ import { useKujiGrant } from '../../hooks/useKujiGrant';
 import { useModalState } from '../../hooks/useModalState';
 import { useQuantityPricing } from '../../hooks/useQuantityPricing';
 import type { ApiResponse, LotteryResponse, OpenTicket, Prize, Ticket } from '../../types/types';
-import TicketCard from './components/TicketCard';
-
-const OPEN_ANIMATION_MS = 900;
+import TicketCard, { TicketOpening } from './components/TicketCard';
 
 const LotterySection = () => {
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [openingTicketId, setOpeningTicketId] = useState<number | null>(null);
-  const [scratchEnabledTicketId, setScratchEnabledTicketId] = useState<number | null>(null);
+  const [opening, setOpening] = useState(false);
+  const [prize, setPrize] = useState<Prize>();
+  const [tearing, setTearing] = useState(false);
   const [pendingTicket, setPendingTicket] = useState<Ticket | null>(null);
-  const [resultPrize, setResultPrize] = useState<Prize | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [paymentNotice, setPaymentNotice] = useState('');
   const quantityPricing = useQuantityPricing({
@@ -93,7 +91,7 @@ const LotterySection = () => {
 
   const openTicket = async (ticket: Ticket) => {
     setErrorMessage('');
-    setOpeningTicketId(ticket.id);
+    setOpening(true);
 
     try {
       await consumeGrant();
@@ -108,23 +106,7 @@ const LotterySection = () => {
         throw new Error(payload.message);
       }
 
-      const openedTicket = payload.data;
-
-      setTimeout(() => {
-        setTickets((previous) => {
-          return previous.map((item) => {
-            if (item.id === ticket.id) {
-              return openedTicket;
-            }
-
-            return item;
-          });
-        });
-
-        setResultPrize(openedTicket.prize);
-        setScratchEnabledTicketId((previous) => (previous === ticket.id ? null : previous));
-        setOpeningTicketId(null);
-      }, OPEN_ANIMATION_MS);
+      return payload.data.prize;
     } catch (error) {
       if (error instanceof Error) {
         if (!ticket.opened) {
@@ -135,26 +117,17 @@ const LotterySection = () => {
         setErrorMessage('복권 개봉 중 오류가 발생했습니다.');
       }
 
-      setOpeningTicketId(null);
+      setOpening(false);
+      setPendingTicket(null);
+      setTearing(false);
     }
-  };
-
-  const requestTicketConfirm = (ticket: Ticket) => {
-    setPendingTicket(ticket);
   };
 
   const closeConfirm = () => {
+    setPrize(undefined);
     setPendingTicket(null);
-  };
-
-  const confirmScratch = () => {
-    if (!pendingTicket || kujiGrant.isLoading) {
-      return;
-    }
-
-    const targetId = pendingTicket.id;
-    setPendingTicket(null);
-    setScratchEnabledTicketId(targetId);
+    setTearing(false);
+    setOpening(false);
   };
 
   return (
@@ -200,30 +173,62 @@ const LotterySection = () => {
               {tickets.map((ticket) => (
                 <TicketCard
                   key={ticket.id}
-                  canScratch={scratchEnabledTicketId === ticket.id}
                   ticket={ticket}
-                  isAnyOpening={openingTicketId !== null}
-                  isOpening={openingTicketId === ticket.id}
-                  onRequestScratch={requestTicketConfirm}
-                  onOpen={openTicket}
-                  prize={resultPrize ?? undefined}
+                  disabled={pendingTicket !== null}
+                  onSelect={setPendingTicket}
                 />
               ))}
             </section>
           )}
 
-          <Modal title="복권 개봉 확인" open={pendingTicket !== null} onClose={closeConfirm}>
-            <p>
-              {pendingTicket ? `${pendingTicket.id}번 복권을 개봉할까요?` : '복권을 개봉할까요?'}
-            </p>
-            <div style={{ marginTop: '16px', display: 'flex', gap: '8px' }}>
-              <Button type="button" variant="secondary" onClick={closeConfirm}>
-                취소
-              </Button>
-              <Button type="button" onClick={confirmScratch} disabled={kujiGrant.isLoading}>
-                {kujiGrant.isLoading ? '권한 확인 중...' : '스크래치 시작'}
-              </Button>
-            </div>
+          <Modal
+            title={tearing ? '쿠지 개봉' : '복권 개봉 확인'}
+            open={pendingTicket !== null}
+            onClose={() => {
+              if (!opening) {
+                closeConfirm();
+              }
+            }}
+          >
+            {tearing && pendingTicket ? (
+              <TicketOpening
+                onOpen={() => openTicket(pendingTicket)}
+                onClose={closeConfirm}
+                opening={opening}
+                prize={prize}
+                onReveal={(result) => {
+                  setPrize(result);
+                  setTickets((previous) =>
+                    previous.map((item) =>
+                      item.id === pendingTicket.id
+                        ? { ...item, opened: true, prize: result }
+                        : item,
+                    ),
+                  );
+                  setOpening(false);
+                }}
+              />
+            ) : (
+              <>
+                <p>
+                  {pendingTicket
+                    ? `${pendingTicket.id}번 복권을 개봉할까요?`
+                    : '복권을 개봉할까요?'}
+                </p>
+                <div style={{ marginTop: '16px', display: 'flex', gap: '8px' }}>
+                  <Button type="button" variant="secondary" onClick={closeConfirm}>
+                    취소
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => setTearing(true)}
+                    disabled={kujiGrant.isLoading}
+                  >
+                    {kujiGrant.isLoading ? '권한 확인 중...' : '뜯기 시작'}
+                  </Button>
+                </div>
+              </>
+            )}
           </Modal>
 
           <PaymentFailModal
